@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jason Samuel — Designer · Editor · Content Creator</title>
+<meta name="description" content="Jason Samuel — graphic designer, video editor and digital content creator based in Coimbatore, India.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#f4f4f2; --ink-2:#eaeae7; --cream:#0a0a0a; --cream-dim:#6e6e6e;
+    --orange:#ff4d00; --teal:#ff4d00; --line:rgba(10,10,10,.12);
+    --display:'Anton', Impact, 'Arial Narrow Bold', sans-serif; --body:'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--cream);font-family:var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--orange);color:var(--ink)}
+  a{color:inherit}
+
+  body::after{content:none;position:fixed;inset:-50%;pointer-events:none;z-index:100;opacity:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 1s steps(4) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+
+  .bar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;z-index:50;mix-blend-mode:difference;color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  .bar .logo{font-family:var(--display);font-size:22px;letter-spacing:.04em;text-decoration:none}
+  .bar nav a{margin-left:28px;text-decoration:none;opacity:.8}
+  .bar nav a:hover{opacity:1}
+  .progress{position:fixed;top:0;left:0;height:2px;background:var(--orange);z-index:60;width:0}
+
+  /* ================= THE STAGE (storyboard panels 1–8) ================= */
+  .stage{height:700vh;position:relative}
+  .pin{position:sticky;top:0;height:100vh;overflow:hidden}
+  .pose{position:absolute;left:0;top:0;z-index:2;transform-origin:50% 100%;pointer-events:none;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 18px 24px rgba(0,0,0,.16))}
+  .pin svg.rig{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+  .glow{position:absolute;width:70vmax;height:70vmax;border-radius:50%;left:50%;top:60%;transform:translate(-50%,-50%);
+        background:none;pointer-events:none}
+
+  #nameGroup{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;z-index:2;white-space:nowrap}
+  #hiText{position:absolute;left:.4vw;bottom:100%;margin-bottom:1.2vw;font-size:clamp(16px,2.2vw,34px);letter-spacing:.32em;text-transform:uppercase;color:var(--cream-dim);opacity:0}
+  #word{font-family:var(--display);font-size:22vw;line-height:.82;letter-spacing:-.005em;user-select:none;display:block}
+  #word span{display:inline-block;transform-origin:50% 100%}
+  #word span:last-child{color:var(--orange)}
+
+  .scroll-tag{position:absolute;left:0;top:0;z-index:4;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--cream-dim);display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .scroll-tag b{display:inline-block;font-weight:400;animation:bob 1.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(5px)}}
+
+  .panel{position:absolute;z-index:2;opacity:0;pointer-events:none}
+  .panel.live{pointer-events:auto}
+  .kicker{display:flex;align-items:center;gap:14px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--orange);margin-bottom:22px}
+  .kicker::before{content:"";width:36px;height:1px;background:var(--orange)}
+  .ptitle{font-family:var(--display);font-weight:400;font-size:clamp(40px,5.2vw,88px);line-height:.95;text-transform:uppercase}
+  .ptitle em{font-style:normal;color:var(--teal)}
+
+  /* panel 6 — about */
+  #pDesc{left:6vw;top:36vh;width:54vw}
+  .roles{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:3.4vh}
+  .roles span{border:1px solid var(--line);border-radius:100px;padding:8px 16px;font-size:13px;letter-spacing:.05em;opacity:0;transform:translateY(14px);transition:.6s cubic-bezier(.2,.8,.2,1)}
+  .roles span.on{opacity:1;transform:none}
+  .desc{font-size:clamp(18px,1.75vw,28px);line-height:1.5;max-width:36ch}
+  .desc .w{opacity:.12;transition:opacity .3s}
+  .desc .w.on{opacity:1}
+
+  /* panel 7 — tools */
+  #pTools{left:6vw;top:14vh;width:54vw}
+  .tools{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:4vh}
+  .tool{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-size:12.5px;
+        opacity:0;transform:translateY(24px) scale(.94);transition:opacity .5s, transform .5s cubic-bezier(.2,.8,.2,1), border-color .3s, background .3s}
+  .tool.on{opacity:1;transform:none}
+  .tool:hover{border-color:var(--orange)}
+  .tool .ic{width:48px;height:48px;display:grid;place-items:center}
+  .tool .ic img{width:36px;height:36px}
+  .tile{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-weight:600;font-size:19px;border:2px solid currentColor}
+
+  /* panel 8 — education */
+  #pEdu{right:6vw;top:18vh;width:50vw}
+  .edu{margin-top:5vh;display:flex;flex-direction:column;gap:18px}
+  .card{border:1px solid var(--line);border-left:3px solid var(--orange);padding:26px 30px;background:#fff;opacity:0}
+  .card .yr{font-family:var(--display);color:var(--orange);font-size:20px;letter-spacing:.04em}
+  .card h3{font-family:var(--display);font-weight:400;font-size:clamp(24px,2.3vw,38px);text-transform:uppercase;line-height:1.05;margin:8px 0 6px}
+  .card p{color:var(--cream-dim);font-size:15px}
+  .card.alt{border-left-color:var(--teal)}
+  .card.alt .yr{color:var(--teal)}
+
+  /* ================= REGULAR SECTIONS ================= */
+  section.block{padding:18vh 6vw;position:relative}
+  .eyebrow{display:flex;align-items:center;gap:14px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--orange);margin-bottom:28px}
+  .eyebrow::before{content:"";width:36px;height:1px;background:var(--orange)}
+  .h2{font-family:var(--display);font-weight:400;font-size:clamp(48px,7vw,120px);line-height:.95;text-transform:uppercase;max-width:14ch}
+  .h2 em{font-style:normal;color:var(--teal)}
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 1s, transform 1s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  .about-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:9vh}
+  .fact{background:var(--ink);padding:34px 28px 40px;min-height:220px;display:flex;flex-direction:column;justify-content:space-between}
+  .fact small{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--cream-dim)}
+  .fact b{font-family:var(--display);font-weight:400;font-size:clamp(34px,3.6vw,58px);line-height:1;display:block;margin:18px 0 10px}
+  .fact p{font-size:14px;line-height:1.55;color:var(--cream-dim)}
+
+  .journey{margin-top:10vh;position:relative}
+  .journey::before{content:"";position:absolute;left:180px;top:0;bottom:0;width:1px;background:var(--line)}
+  .journey-fill{position:absolute;left:180px;top:0;width:1px;background:var(--orange);height:0}
+  .job{display:grid;grid-template-columns:180px 1fr;padding:0 0 9vh;position:relative}
+  .job .yr{font-family:var(--display);font-size:22px;color:var(--cream-dim);padding-top:6px}
+  .job .dot{position:absolute;left:174px;top:12px;width:13px;height:13px;border-radius:50%;background:var(--ink);border:1px solid var(--cream-dim);transition:.4s}
+  .job.in .dot{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 6px rgba(255,77,0,.15)}
+  .job .body{padding-left:56px}
+  .job h3{font-family:var(--display);font-weight:400;font-size:clamp(28px,3vw,46px);line-height:1.02;text-transform:uppercase}
+  .job .where{color:var(--teal);font-size:15px;margin:10px 0 16px}
+  .job ul{list-style:none;color:#3d3d3d;font-size:15.5px;line-height:1.65;max-width:70ch}
+  .job li{padding-left:22px;position:relative}
+  .job li::before{content:"—";position:absolute;left:0;color:var(--cream-dim)}
+
+  .cta{text-align:center;padding:22vh 6vw}
+  .cta .h2{margin:0 auto 7vh;max-width:none}
+  .gallery-btn{position:relative;display:inline-flex;align-items:center;gap:22px;padding:30px 56px;border:1px solid var(--cream);text-decoration:none;font-size:clamp(15px,1.3vw,19px);letter-spacing:.22em;text-transform:uppercase;overflow:hidden;isolation:isolate;transition:color .5s}
+  .gallery-btn::before{content:"";position:absolute;inset:0;background:var(--orange);transform:scaleX(0);transform-origin:right;transition:transform .6s cubic-bezier(.7,0,.2,1);z-index:-1}
+  .gallery-btn:hover{color:#fff;border-color:var(--orange)}
+  .gallery-btn:hover::before{transform:scaleX(1);transform-origin:left}
+  .gallery-btn .arr{transition:transform .5s}
+  .gallery-btn:hover .arr{transform:translateX(8px)}
+
+  footer{border-top:1px solid var(--line);padding:40px 6vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--cream-dim)}
+  footer a{text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--cream)}
+
+  @media (max-width:760px){
+    .bar nav{display:none}
+    #word{font-size:25vw}
+    #pDesc{left:6vw;top:22vh;width:88vw}
+    #pTools{left:5vw;top:12vh;width:90vw}
+    .tools{grid-template-columns:repeat(4,1fr);gap:8px;margin-top:2.5vh}
+    .tool{padding:10px 4px;font-size:10.5px;gap:6px}
+    .tool .ic,.tile{width:36px;height:36px}
+    .tool .ic img{width:28px;height:28px}
+    .tile{font-size:15px}
+    #pEdu{right:5vw;top:13vh;width:90vw}
+    .card{padding:18px 20px}
+    .about-grid{grid-template-columns:1fr 1fr}
+    .journey::before,.journey-fill{left:6px}
+    .job{grid-template-columns:1fr;padding-left:36px}
+    .job .dot{left:0}
+    .job .body{padding-left:0;margin-top:6px}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<header class="bar">
+  <a href="#top" class="logo">JS.</a>
+  <nav><a href="#about">About</a><a href="#experience">Experience</a><a href="gallery.html">Gallery</a></nav>
+</header>
+
+<!-- ============ STAGE: the illustrated Jason performs storyboard panels 1–8 ============ -->
+<section class="stage" id="top">
+  <div class="pin" id="pin">
+    <div class="glow"></div>
+
+    <div id="nameGroup"><div id="hiText">Hi, I am</div><div id="word" aria-label="Jason"></div></div>
+
+    <div class="panel" id="pDesc">
+      <div class="roles" id="roles">
+        <span>Graphic Designer</span><span>Video Editor</span><span>Motion Designer</span><span>Content Creator</span><span>Digital Marketer</span><span>Photographer</span>
+      </div>
+      <p class="desc" id="desc">I'm a modern graphic designer and video editor who turns ideas into visuals people stop scrolling for. For more than five years I've designed brands, cut films, built websites and run campaigns — telling stories through colour, type and motion.</p>
+    </div>
+
+    <div class="panel" id="pTools">
+      <p class="kicker">Skills &amp; tools</p>
+      <h2 class="ptitle">What tools <em>do I know?</em></h2>
+      <div class="tools" id="tools"></div>
+    </div>
+
+    <div class="panel" id="pEdu">
+      <p class="kicker">Education</p>
+      <h2 class="ptitle">Where I <em>learned</em>.</h2>
+      <div class="edu">
+        <div class="card"><span class="yr">2013 — 2015</span><h3>B.E. Studies · Electronics &amp; Communication</h3><p>KPR College, Coimbatore</p></div>
+        <div class="card alt"><span class="yr">2007 — 2010</span><h3>Diploma · Electronics &amp; Communication</h3><p>C.C. Polytechnic College, Salem</p></div>
+      </div>
+    </div>
+
+    <svg class="rig" id="rig" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="scroll-tag" id="scrollTag">Scroll <b>↓</b></div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="block" id="about">
+  <p class="eyebrow reveal">About me</p>
+  <h2 class="h2 reveal">From circuits to <em>creative</em> stories.</h2>
+  <div class="about-grid">
+    <div class="fact reveal"><small>Based in</small><div><b>Coimbatore</b><p>Podanur, Tamil Nadu, India</p></div></div>
+    <div class="fact reveal"><small>Experience</small><div><b>5+ Years</b><p>Design, video &amp; digital marketing</p></div></div>
+    <div class="fact reveal"><small>Started in</small><div><b>Electronics</b><p>Service engineer, server admin &amp; tech support before design</p></div></div>
+    <div class="fact reveal"><small>Languages</small><div><b>2</b><p>Tamil (native) · English (fluent)</p></div></div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<section class="block" id="experience">
+  <p class="eyebrow reveal">Experience</p>
+  <h2 class="h2 reveal">Where I've <em>worked</em>.</h2>
+  <div class="journey" id="journeyList"><div class="journey-fill" id="journeyFill"></div></div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="cta">
+  <p class="eyebrow reveal" style="justify-content:center">Selected work</p>
+  <h2 class="h2 reveal">Seeing is <em>believing</em>.</h2>
+  <a class="gallery-btn reveal" href="gallery.html">Click to view my gallery <span class="arr">→</span></a>
+</section>
+
+<footer>
+  <span>© <span id="yr"></span> Jason Samuel J</span>
+  <span><a href="mailto:jjjasonsamuel@gmail.com">jjjasonsamuel@gmail.com</a></span>
+  <span>Designed &amp; built in Coimbatore</span>
+</footer>
+
+<script>
+/* =========================================================
+   EDIT YOUR CONTENT HERE
+   ========================================================= */
+const JOBS = [
+  { yr:"2025 — Now",  role:"Digital Content Creator", where:"National Model Senior Secondary School, Coimbatore",
+    points:["Create digital content and visual communication for school events and campaigns.","Design graphics and edit videos for social media.","Keep brand communication consistent across platforms."] },
+  { yr:"2024 — 2025", role:"Graphic / Video Editor & Digital Marketing Manager", where:"BoulouBlue Private Limited",
+    points:["Managed social channels, scheduled content and tracked performance.","Built email campaigns and improved website content and UX.","Ran lead-generation and brand-awareness ads."] },
+  { yr:"2023 — 2024", role:"Designer / Editor / Digital Marketing Manager", where:"CAG Yamaha, Coimbatore",
+    points:["Redesigned and optimised the website for better engagement.","Ran paid social campaigns for regional brand visibility.","Produced branded graphics and videos; handled local SEO."] },
+  { yr:"2020 — 2023", role:"Graphic / Video Editor / Digital Marketing Specialist", where:"Meenakshi & Meenakshi",
+    points:["Created visual content and managed social media accounts.","Designed and maintained the website.","Analysed sales data and customised CRM support processes."] },
+  { yr:"2019 — 2020", role:"Video Editor / Technical Director & Script Writer", where:"Jesus Calls",
+    points:["Edited promos, documentaries and live-event recordings.","Helped direct and plan TV and social media productions."] },
+];
+/* icon: a simpleicons.org slug, OR tile:[letters, colour] for an app-style tile */
+const SKILLS = [
+  { name:"Photoshop", tile:["Ps","#31a8ff","#001e36"] }, { name:"Illustrator", tile:["Ai","#ff9a00","#330000"] },
+  { name:"Premiere Pro", tile:["Pr","#9999ff","#00005b"] }, { name:"After Effects", tile:["Ae","#d291ff","#00005b"] },
+  { name:"Canva", icon:"canva" }, { name:"CapCut", tile:["Cc","#ffffff","#0a0a0a"] },
+  { name:"OBS Studio", icon:"obsstudio" }, { name:"Meta Ads", icon:"meta" },
+  { name:"Google Analytics", icon:"googleanalytics" }, { name:"WordPress", icon:"wordpress" },
+  { name:"Wix", icon:"wix" }, { name:"Google Sheets", icon:"googlesheets" },
+  { name:"Power BI", tile:["BI","#f2c811","#1f1f1f"] }, { name:"Photography", icon:"canon" },
+  { name:"Google Business", icon:"google" },
+];
+
+/* PHOTO POSES — drop transparent PNGs of you into assets/poses/ and the
+   illustrated character is swapped for them automatically (see the README there).
+   hand: where the hands are in the pull image, as [x, y] fractions (0–1) — the rope ties there.
+   h: height compared with the standing image (sitting is shorter). */
+const POSE_IMAGES = {
+  stand: { src:'assets/poses/stand.webp' },
+  pull : { src:'assets/poses/pull.webp',  hand:[.074, .425], h:.9 },
+  tada : { src:'assets/poses/tada.webp',  h:1.12 },     // raised arms make the image taller than you
+  sit  : { src:'assets/poses/sit.webp',   h:.55 },
+  point: { src:'assets/poses/point.webp' },
+  walk : { src:'assets/poses/walk.webp',  optional:true },
+};
+
+/* =========================================================
+   BUILD PAGE CONTENT
+   ========================================================= */
+const $ = id => document.getElementById(id);
+$('yr').textContent = new Date().getFullYear();
+$('word').innerHTML = [...'JASON'].map(c=>`<span>${c}</span>`).join('');
+const letters = [...$('word').children];
+const desc = $('desc');
+desc.innerHTML = desc.textContent.trim().split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ');
+const words = [...desc.querySelectorAll('.w')], roles = [...$('roles').children];
+
+const tileHTML = t => `<span class="tile" style="color:${t[1]};background:${t[2]};border-color:${t[2]}">${t[0]}</span>`;
+SKILLS.forEach(s=>{
+  const el = document.createElement('div'); el.className = 'tool';
+  el.innerHTML = `<span class="ic">${s.tile ? tileHTML(s.tile) : `<img src="https://cdn.simpleicons.org/${s.icon}/0a0a0a" alt="">`}</span><span>${s.name}</span>`;
+  const img = el.querySelector('img');
+  if (img) img.onerror = () => { img.parentElement.innerHTML = tileHTML([s.name.slice(0,2), '#ffffff', '#0a0a0a']); };
+  $('tools').appendChild(el);
+});
+const tools = [...$('tools').children], cards = [...document.querySelectorAll('.card')];
+
+JOBS.forEach(j=>{
+  const el = document.createElement('div'); el.className = 'job reveal';
+  el.innerHTML = `<span class="yr">${j.yr}</span><span class="dot"></span><div class="body"><h3>${j.role}</h3><p class="where">${j.where}</p><ul>${j.points.map(p=>`<li>${p}</li>`).join('')}</ul></div>`;
+  $('journeyList').appendChild(el);
+});
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }), {threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* =========================================================
+   THE CHARACTER — an illustrated Jason built from joints
+   Angles in degrees: 0 = straight down, 90 = right, -90 = left, 180 = up
+   ========================================================= */
+const POSES = {
+  stand : {lean:0,  tilt:0,  ls:-10, le:-4,  rs:10,  re:4,   lh:-5,  lk:0,   rh:5,  rk:0,    sit:0,  face:0},
+  pull  : {lean:20, tilt:-6, ls:-62, le:-12, rs:-52, re:-18, lh:-5,  lk:0,   rh:5,  rk:0,    sit:0,  face:4},
+  tada  : {lean:0,  tilt:5,  ls:-140,le:-15, rs:140, re:15,  lh:-12, lk:0,   rh:12, rk:0,    sit:0,  face:0},
+  sit   : {lean:0,  tilt:6,  ls:-20, le:-22, rs:20,  re:22,  lh:-80, lk:150, rh:80, rk:-150, sit:57, face:-2},
+  point : {lean:-3, tilt:-6, ls:-96, le:-4,  rs:34,  re:-66, lh:-8,  lk:0,   rh:6,  rk:0,    sit:0,  face:-4},
+};
+const KEYS = Object.keys(POSES.stand);
+
+/* Timeline, in "scroll units" (0–600). x: fraction of width, or 'ps'/'pe' = start/end of the rope pull */
+const TL = [
+  {at:0,   pose:'pull',  x:'ps', f:1},
+  {at:170, pose:'pull',  x:'pe', f:1, walk:true, linear:true},   // panels 1–4: drag the name in
+  {at:215, pose:'tada',  x:'pe', f:1},                           // panel 5: ta-da!
+  {at:260, pose:'tada',  x:'pe', f:1},
+  {at:305, pose:'sit',   x:'pe', f:1},                           // panel 6: sit and tell
+  {at:420, pose:'sit',   x:'pe', f:1},
+  {at:460, pose:'point', x:'tr', f:1},                           // panel 7: point at tools
+  {at:515, pose:'point', x:'tr', f:1},
+  {at:528, pose:'stand', x:'tr', f:-1},                          // turn around
+  {at:578, pose:'stand', x:'ed', f:-1, walk:true},               // walk across
+  {at:600, pose:'point', x:'ed', f:-1},                          // panel 8: point at education
+];
+const TOTAL = 600;
+
+const NS = 'http://www.w3.org/2000/svg', rig = $('rig');
+const mk = (tag, attrs, parent=rig) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const C = { cream:'#f4f4f2', cloth:'#1d1d1d', skin:'#9a6444', beard:'#141414', ink:'#0a0a0a', rope:'#ff4d00' };
+
+const ground = mk('line', {stroke:'rgba(10,10,10,.14)', 'stroke-width':1});
+const rope   = mk('path', {fill:'none', stroke:C.rope, 'stroke-width':3.2, 'stroke-linecap':'round'});
+const body   = mk('g', {});
+const limb = (w) => ({ o: mk('path',{fill:'none',stroke:C.ink,'stroke-width':w+5,'stroke-linecap':'round','stroke-linejoin':'round'},body),
+                       i: mk('path',{fill:'none',stroke:C.cloth,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'},body) });
+const legL = limb(15), shoeL = mk('ellipse',{rx:12,ry:6.5,fill:'#ffffff',stroke:C.ink,'stroke-width':2},body);
+const legR = limb(15), shoeR = mk('ellipse',{rx:12,ry:6.5,fill:'#ffffff',stroke:C.ink,'stroke-width':2},body);
+const torso = mk('path',{fill:C.cloth,stroke:C.ink,'stroke-width':2.5,'stroke-linejoin':'round'},body);
+const placket = mk('path',{fill:'none',stroke:'rgba(255,255,255,.3)','stroke-width':1.5},body);
+const armL = limb(12), handL = mk('circle',{r:6.5,fill:C.skin,stroke:C.ink,'stroke-width':2},body);
+const watch = mk('circle',{r:3.2,fill:'#ff4d00'},body);
+const armR = limb(12), handR = mk('circle',{r:6.5,fill:C.skin,stroke:C.ink,'stroke-width':2},body);
+const head = mk('g',{},body);
+mk('circle',{cx:-20,cy:2,r:5,fill:C.skin,stroke:C.ink,'stroke-width':2},head);
+mk('circle',{cx:20,cy:2,r:5,fill:C.skin,stroke:C.ink,'stroke-width':2},head);
+mk('circle',{r:21,fill:C.skin,stroke:C.ink,'stroke-width':2.5},head);
+mk('ellipse',{cx:-7,cy:-13,rx:6,ry:3,fill:'rgba(255,255,255,.18)'},head);
+const face = mk('g',{},head);
+mk('path',{d:'M-19.5 1 Q-19 25 0 27.5 Q19 25 19.5 1 Q14 9 6 8.5 Q0 7 -6 8.5 Q-14 9 -19.5 1Z',fill:C.beard},face);
+mk('path',{d:'M-5 15 Q0 19 5 15',fill:'none',stroke:'#f4f4f2','stroke-width':1.6,'stroke-linecap':'round'},face);
+mk('rect',{x:-15,y:-7,width:12.5,height:9.5,rx:3,fill:'rgba(255,255,255,.1)',stroke:C.ink,'stroke-width':2.3},face);
+mk('rect',{x:2.5,y:-7,width:12.5,height:9.5,rx:3,fill:'rgba(255,255,255,.1)',stroke:C.ink,'stroke-width':2.3},face);
+mk('path',{d:'M-2.5 -3 L2.5 -3',stroke:C.ink,'stroke-width':2},face);
+mk('circle',{cx:-8.5,cy:-2,r:1.7,fill:C.ink},face); mk('circle',{cx:8.5,cy:-2,r:1.7,fill:C.ink},face);
+const bang = mk('text',{'font-family':'Anton, Impact, sans-serif','font-size':40,fill:'#ff4d00','text-anchor':'middle',opacity:0},body);
+bang.textContent = '!';
+
+const rad = d => d*Math.PI/180, dir = (a,l) => [Math.sin(rad(a))*l, Math.cos(rad(a))*l];
+const add = (p,q) => [p[0]+q[0], p[1]+q[1]];
+const pts = a => 'M' + a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+
+/* draws the character; returns hand position in rig units */
+function drawRig(P){
+  const L = rad(P.lean), up = [Math.sin(L), -Math.cos(L)], pr = [Math.cos(L), Math.sin(L)];
+  const at = (u, s) => [up[0]*u + pr[0]*s, up[1]*u + pr[1]*s];
+  const leg = (hx, a, k) => { const h=[hx,0], kn=add(h,dir(a,40)), ft=add(kn,dir(a+k,40)); return [h,kn,ft]; };
+  const arm = (side, a, e) => { const s=at(60, side*19), el=add(s,dir(a,32)), hd=add(el,dir(a+e,30)); return [s,el,hd]; };
+  const lL = leg(-8,P.lh,P.lk), lR = leg(8,P.rh,P.rk);
+  [[legL,lL,shoeL,-1],[legR,lR,shoeR,1]].forEach(([g,p,sh,sd])=>{ const d=pts(p); g.o.setAttribute('d',d); g.i.setAttribute('d',d);
+    sh.setAttribute('cx',p[2][0]+sd*3+P.face*.6); sh.setAttribute('cy',p[2][1]+4); });
+  const bl=[-16,6], br=[16,6], tl=at(63,-21), tr=at(63,21), tc=at(72,0);
+  torso.setAttribute('d',`M${bl} L${tl} Q${tc} ${tr} L${br} Q0 10 ${bl}Z`.replace(/,/g,' '));
+  placket.setAttribute('d', pts([at(60,1.5), [1.5,7]]));
+  const aL = arm(-1,P.ls,P.le), aR = arm(1,P.rs,P.re);
+  [[armL,aL,handL],[armR,aR,handR]].forEach(([g,p,h])=>{ const d=pts(p); g.o.setAttribute('d',d); g.i.setAttribute('d',d);
+    h.setAttribute('cx',p[2][0]); h.setAttribute('cy',p[2][1]); });
+  const w = add(aL[1], dir(P.ls+P.le, 23)); watch.setAttribute('cx',w[0]); watch.setAttribute('cy',w[1]);
+  const hc = at(91,0);
+  head.setAttribute('transform',`translate(${hc[0]} ${hc[1]}) rotate(${P.tilt + P.lean*.4})`);
+  face.setAttribute('transform',`translate(${P.face} 0)`);
+  bang.setAttribute('x', hc[0]+2); bang.setAttribute('y', hc[1]-58);
+  return { hand: [(aL[2][0]+aR[2][0])/2, (aL[2][1]+aR[2][1])/2], head: hc };
+}
+
+/* =========================================================
+   SCROLL ENGINE
+   ========================================================= */
+const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
+const seg = (t,a,b) => clamp((t-a)/(b-a));
+const ease = k => k<.5 ? 4*k*k*k : 1 - Math.pow(-2*k+2,3)/2;
+const lerp = (a,b,k) => a + (b-a)*k;
+const stage = document.querySelector('.stage'), nameGroup = $('nameGroup'), hiText = $('hiText'), tag = $('scrollTag');
+const pDesc = $('pDesc'), pTools = $('pTools'), pEdu = $('pEdu');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, mobile, S, groundY, ROPE, wordW, wordH, target = 0, t = 0;
+
+function layout(){
+  W = innerWidth; H = innerHeight; mobile = W < 760;
+  rig.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  S = (mobile ? H*.19 : H*.42) / 200;               // character scale
+  groundY = H * (mobile ? .94 : .86);
+  ROPE = mobile ? W*.1 : W*.15;
+  nameGroup.style.transform = 'none';
+  wordW = $('word').offsetWidth; wordH = $('word').offsetHeight;
+  ground.setAttribute('x1',0); ground.setAttribute('x2',W); ground.setAttribute('y1',groundY); ground.setAttribute('y2',groundY);
+}
+const handOff = () => {                          // distance from the character's centre to the rope hand
+  if (!photoMode || !imgs.pull) return 20*S;
+  const h = charHeight() * (POSE_IMAGES.pull.h || 1), wd = h * imgs.pull.naturalWidth / imgs.pull.naturalHeight;
+  return (.5 - POSE_IMAGES.pull.hand[0]) * wd;
+};
+const halfW = () => {
+  if (!photoMode || !imgs.pull) return 40*S;
+  const h = charHeight() * (POSE_IMAGES.pull.h || 1); return h * imgs.pull.naturalWidth / imgs.pull.naturalHeight / 2;
+};
+// shorten the rope if the character would otherwise run off the right edge
+const ropeLen = () => Math.max(W*.04, Math.min(ROPE, W*.98 - halfW() - (W*(mobile?.04:.06) + wordW) - handOff()));
+const X = v => v==='ps' ? W*.05 + ropeLen() + handOff()
+             : v==='pe' ? W*(mobile?.04:.06) + wordW + ropeLen() + handOff()
+             : v==='tr' ? (photoMode && imgs.point ? Math.max(X('pe'), W*.985 - charHeight()*imgs.point.naturalWidth/imgs.point.naturalHeight/2) : X('pe'))
+             : v==='ed' ? (photoMode && imgs.point ? Math.max(W*(mobile?.16:.2), W*.015 + charHeight()*imgs.point.naturalWidth/imgs.point.naturalHeight/2) : W*(mobile?.16:.2)) : W*v;
+
+/* ---------- photo mode ---------- */
+let photoMode = false, imgs = {};
+function loadPoses(cfg){
+  const loaded = {};
+  return Promise.all(Object.entries(cfg).map(([n,c]) => new Promise(res => {
+    const im = new Image(); im.className = 'pose'; im.alt = '';
+    im.onload = () => { loaded[n] = im; res(true); };
+    im.onerror = () => res(!!c.optional);
+    im.src = c.src;
+  }))).then(ok => {
+    if (!ok.every(Boolean)) return false;            // a required pose is missing: keep the illustration
+    Object.values(imgs).forEach(im => im.remove());
+    imgs = loaded; Object.values(imgs).forEach(im => $('pin').appendChild(im));
+    Object.assign(POSE_IMAGES, cfg);
+    photoMode = true; body.style.display = 'none'; return true;
+  });
+}
+const bang2 = mk('text',{'font-family':'Anton, Impact, sans-serif','font-size':60,fill:'#ff4d00','text-anchor':'middle',opacity:0});
+bang2.textContent = '!';
+const charHeight = () => H * (mobile ? .3 : .6);
+
+function drawPhotos(A, B, k, kRaw, cx, x0, fs){
+  const charH = charHeight(), kc = seg(k, .3, .7);
+  const amp = B.walk ? Math.min(1, kRaw*5, (1-kRaw)*5) : 0;
+  const ph = Math.abs(cx - x0) / (charH * .13);
+  const w = {}; for (const n in imgs) w[n] = 0;
+  w[A.pose] = (w[A.pose]||0) + 1 - kc; w[B.pose] = (w[B.pose]||0) + kc;
+  if (amp && imgs.walk && B.pose === 'stand') { for (const n in w) w[n] *= 1 - amp; w.walk += amp; }
+  const bob = -Math.abs(Math.sin(ph)) * charH * .018 * amp, rot = Math.sin(ph) * 1.6 * amp;
+  let hand = null, headY = groundY - charH, best = 0;
+  for (const n in imgs) {
+    const el = imgs[n], c = POSE_IMAGES[n], h = charH * (c.h || 1), wd = h * el.naturalWidth / el.naturalHeight;
+    el.style.opacity = w[n];
+    if (w[n] < .001) continue;
+    el.style.height = h + 'px';
+    const left = n === 'pull' ? cx - wd/2 : clamp(cx - wd/2, W*.01, W*.99 - wd);   // keep the photo on screen
+    el.style.transform = `translate(${left}px, ${groundY - h + bob}px) rotate(${rot}deg) scaleX(${fs})`;
+    if (n === 'pull' && c.hand) hand = [cx + (c.hand[0] - .5) * wd * Math.sign(fs), groundY - h + bob + c.hand[1] * h];
+    if (w[n] > best) { best = w[n]; headY = groundY - h * .95 + bob; }
+  }
+  return { hand, headY };
+}
+
+function frame(){
+  t = reduce ? target : t + (target - t) * .12;
+  if (Math.abs(target - t) < .01) t = target;
+
+  // --- character pose from timeline ---
+  let i = 0; while (i < TL.length-2 && t > TL[i+1].at) i++;
+  const A = TL[i], B = TL[i+1], kRaw = seg(t, A.at, B.at), k = B.linear ? kRaw : ease(kRaw);
+  const P = {}; KEYS.forEach(key => P[key] = lerp(POSES[A.pose][key], POSES[B.pose][key], k));
+  const x0 = X(A.x), x1 = X(B.x), cx = lerp(x0, x1, k);
+  const f = lerp(A.f, B.f, ease(kRaw));
+  if (B.walk) {                                     // walk cycle on top of the pose
+    const amp = Math.min(1, kRaw*5, (1-kRaw)*5), ph = Math.abs(cx - x0) / (S*26), s = Math.sin(ph);
+    P.lh += 24*s*amp; P.rh -= 24*s*amp;
+    P.lk -= 26*Math.max(0, s)*amp; P.rk -= 26*Math.max(0, -s)*amp;
+    P.lean += (B.pose==='pull' ? 0 : 5) * amp;
+    P.sit -= 3*Math.abs(Math.cos(ph))*amp;
+  }
+  const hipY = groundY - (80 - P.sit) * S;
+  const fs = Math.sign(f)*Math.max(Math.abs(f), .15);
+  body.setAttribute('transform', `translate(${cx} ${hipY}) scale(${fs*S} ${S})`);
+  const out = drawRig(P);
+  let hand = [cx + out.hand[0]*fs*S, hipY + out.hand[1]*S], headY = hipY + (out.head[1]-30)*S;
+  if (photoMode) { const r = drawPhotos(A, B, k, kRaw, cx, x0, fs); if (r.hand) hand = r.hand; headY = r.headY; }
+
+  // --- the name: dragged by the rope, then shrinks to a title ---
+  const pullEndLeft = W*(mobile?.04:.06);
+  const dragLeft = Math.min(pullEndLeft, cx - handOff() - ropeLen() - wordW);
+  const baseY = groundY - wordH + wordH*.06;
+  const m = ease(seg(t, 260, 305));
+  const fx = mobile ? W*.05 : W*.06, fy = H*(mobile ? .1 : .13), fsc = mobile ? .36 : .3;
+  const gx = lerp(dragLeft, fx, m), gy = lerp(baseY, fy, m), gs = lerp(1, fsc, m);
+  nameGroup.style.transform = `translate(${gx}px, ${gy}px) scale(${gs})`;
+  nameGroup.style.opacity = 1 - seg(t, 415, 440);
+  hiText.style.opacity = seg(t, 175, 215) * (1 - seg(t, 260, 280));
+  const pulling = t < 172 ? Math.min(1, (170 - t)/10 + .2) : 0;
+  letters.forEach((l, n) => {
+    const j = Math.sin(t*.35 + n*1.3) * 3 * pulling;
+    l.style.transform = `rotate(${j}deg) translateY(${-Math.abs(j)}px)`;
+  });
+
+  // --- rope from hands to the N ---
+  const ropeA = 1 - seg(t, 168, 195);
+  rope.setAttribute('opacity', ropeA);
+  if (ropeA > 0) {
+    const nx = gx + wordW - 6, ny = gy + wordH*.5, sag = 8 + 30*seg(t,165,195);
+    rope.setAttribute('d', `M${hand[0]} ${hand[1]} Q${(hand[0]+nx)/2} ${Math.max(hand[1],ny)+sag} ${nx} ${ny}`);
+  }
+  const bangO = seg(t,200,215) * (1 - seg(t,250,265));
+  bang.setAttribute('opacity', bangO);
+  bang2.setAttribute('opacity', photoMode ? bangO : 0); bang2.setAttribute('x', cx + charHeight()*.16); bang2.setAttribute('y', headY + 60);
+
+  // --- "scroll ↓" tag follows the character's head, like in the sketch ---
+  const off = 34*S*Math.abs(fs);
+  const tagX = photoMode ? cx - 40 : cx + (f>0 ? off : -off - 90);
+  if (photoMode) headY -= 34;
+  tag.style.transform = `translate(${clamp(tagX, 8, W - 96)}px, ${headY}px)`;
+  tag.style.opacity = 1 - seg(t, 585, 600);
+
+  // --- panels 6, 7, 8 ---
+  const show = (el, o) => { el.style.opacity = o; el.classList.toggle('live', o > .5); };
+  const oD = seg(t,285,320) * (1 - seg(t,415,440));
+  show(pDesc, oD); pDesc.style.transform = `translateY(${(1-seg(t,285,320))*40}px)`;
+  roles.forEach((r,n) => r.classList.toggle('on', t > 300 + n*6));
+  const lit = Math.floor(seg(t, 320, 405) * words.length);
+  words.forEach((w,n) => w.classList.toggle('on', n < lit));
+
+  const oT = seg(t,430,462) * (1 - seg(t,518,540));
+  show(pTools, oT); pTools.style.transform = `translateX(${-(1-seg(t,430,462))*40}px)`;
+  tools.forEach((el,n) => el.classList.toggle('on', t > 440 + n*3.5));
+
+  show(pEdu, seg(t,548,580));
+  cards.forEach((c,n) => { const kk = ease(seg(t, 556 + n*12, 584 + n*12));
+    c.style.opacity = kk; c.style.transform = `translateX(${(1-kk)*80}px)`; });
+
+  requestAnimationFrame(frame);
+}
+
+function onScroll(){
+  const r = stage.getBoundingClientRect();
+  target = clamp(-r.top / (r.height - innerHeight)) * TOTAL;
+  $('progress').style.width = (scrollY / (document.documentElement.scrollHeight - innerHeight) * 100) + '%';
+  const jl = $('journeyList').getBoundingClientRect();
+  $('journeyFill').style.height = clamp((innerHeight*.6 - jl.top) / jl.height) * jl.height + 'px';
+}
+addEventListener('scroll', onScroll, {passive:true});
+addEventListener('resize', () => { layout(); onScroll(); });
+layout(); onScroll(); t = target;
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { layout(); });
+requestAnimationFrame(frame);
+loadPoses(POSE_IMAGES);
+</script>
+</body>
+</html>
