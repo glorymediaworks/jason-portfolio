@@ -70,5 +70,9 @@
   {
     "name": "Google Business",
     "icon": "google"
+  },
+  {
+    "name": "Chat GPT",
+    "logo": "assets/uploads/minsk-belarus-openai-chatgpt-logo-artifical-chatbot-system-chat-bot-button-web-app-phone-icon-symbol-editorial-vector-275376231.webp"
   }
 ]
