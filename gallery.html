@@ -13,13 +13,32 @@
   p{color:#6e6e6e;margin:24px 0 48px;letter-spacing:.2em;text-transform:uppercase;font-size:13px}
   a{color:#0a0a0a;text-decoration:none;border:1px solid #0a0a0a;padding:18px 36px;letter-spacing:.2em;text-transform:uppercase;font-size:13px;transition:.3s}
   a:hover{background:#ff4d00;border-color:#ff4d00;color:#fff}
+  .grid{display:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px;text-align:left;margin:48px 0}
+  .has-work{place-items:start stretch}.has-work .grid{display:grid}.has-work h1{font-size:clamp(56px,8vw,130px)}.has-work .soon{display:none}
+  .item,.item:hover{border:0;padding:0;background:none;color:#0a0a0a;letter-spacing:0;text-transform:none;display:block}
+  .item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:14px;background:#eaeae7}
+  .item b{display:block;font:400 24px/1.1 'Anton',sans-serif;text-transform:uppercase;margin-top:14px}
+  .item small{color:#ff4d00;font-size:13px}
 </style>
 </head>
 <body>
   <div>
     <h1>Gallery<span>.</span></h1>
-    <p>Coming soon — design, video &amp; motion work</p>
+    <p class="soon">Coming soon — design, video &amp; motion work</p>
+    <div class="grid" id="grid"></div>
     <a href="index.html">← Back home</a>
   </div>
+<script src="assets/content.js"></script>
+<script>
+loadContent(['gallery']).then(({gallery}) => {
+  const work = gallery.filter(g => g.picture);
+  if (!work.length) return;
+  document.body.classList.add('has-work');
+  document.getElementById('grid').innerHTML = work.map(g => {
+    const inside = `<img src="${esc(filePath(g.picture))}" alt="${esc(g.title)}" loading="lazy"><b>${esc(g.title)}</b><small>${esc(g.kind)}</small>`;
+    return /^https?:\/\//.test(g.link || '') ? `<a class="item" href="${esc(g.link)}" target="_blank" rel="noopener">${inside}</a>` : `<div class="item">${inside}</div>`;
+  }).join('');
+});
+</script>
 </body>
 </html>

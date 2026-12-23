@@ -1,0 +1,102 @@
+# The forms Jason sees in Pages CMS (app.pagescms.org)
+media:
+  input: assets/uploads
+  output: assets/uploads
+  categories: [image]
+  rename: safe
+  maxsize: 3MB
+
+content:
+  - name: tools
+    label: Tools and skills
+    type: file
+    path: content/tools.json
+    format: json
+    list:
+      collapsible: { collapsed: true, summary: "{index}. {name}" }
+    fields:
+      - { name: name, label: Tool name, type: string, required: true }
+      - { name: logo, label: Logo picture, type: image, description: "Optional. Best: a square PNG with no background." }
+      - { name: icon, label: Logo from simpleicons.org, type: string, description: "Optional. Type the name in small letters with no spaces, for example: notion" }
+      - { name: letters, label: Letters, type: string, description: "Shown when there is no logo. Two letters, for example: Fi" }
+      - name: letterColor
+        label: Letter colour
+        type: string
+        description: "Colour code, for example #ffffff (white)"
+        pattern: { regex: "^#[0-9a-fA-F]{6}$", message: "Use a colour code like #ffffff" }
+      - name: boxColor
+        label: Box colour
+        type: string
+        description: "Colour code, for example #0a0a0a (black)"
+        pattern: { regex: "^#[0-9a-fA-F]{6}$", message: "Use a colour code like #0a0a0a" }
+
+  - name: work
+    label: Work places
+    type: file
+    path: content/work.json
+    format: json
+    list:
+      collapsible: { collapsed: true, summary: "{years} - {place}" }
+    fields:
+      - { name: years, label: Years, type: string, required: true, description: "For example: 2025 — Now" }
+      - { name: role, label: Job title, type: string, required: true }
+      - { name: place, label: Company and city, type: string, required: true }
+      - { name: points, label: What you did, type: string, list: true }
+
+  - name: education
+    label: Education
+    type: file
+    path: content/education.json
+    format: json
+    list:
+      max: 4
+      collapsible: { collapsed: true, summary: "{years} - {course}" }
+    fields:
+      - { name: years, label: Years, type: string, required: true }
+      - { name: course, label: Course, type: string, required: true }
+      - { name: place, label: College and city, type: string, required: true }
+
+  - name: gallery
+    label: Gallery
+    type: file
+    path: content/gallery.json
+    format: json
+    list:
+      collapsible: { collapsed: true, summary: "{index}. {title}" }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: picture, label: Picture, type: image, required: true }
+      - name: kind
+        label: Type of work
+        type: select
+        options: { values: [Design, Video, Motion, Website, Photography, Social media] }
+      - name: link
+        label: Link
+        type: string
+        description: "Optional. For example a YouTube or Instagram link."
+        pattern: { regex: "^https?://.+", message: "The link must start with https://" }
+
+  - name: site
+    label: Intro, about and contact
+    type: file
+    path: content/site.json
+    format: json
+    fields:
+      - { name: intro, label: Introduction, type: text, required: true, description: "Keep it about this long (40 to 45 words) so it fits on phones." }
+      - name: roles
+        label: What you are
+        type: string
+        description: "For example: Video Editor. Six fits best."
+        list: { max: 8 }
+      - name: facts
+        label: About me boxes
+        type: object
+        description: "Four looks best."
+        list:
+          max: 8
+          collapsible: { collapsed: true, summary: "{label} - {big}" }
+        fields:
+          - { name: label, label: Small heading, type: string }
+          - { name: big, label: Big word, type: string }
+          - { name: text, label: Text under it, type: string }
+      - { name: email, label: Email, type: string, required: true }

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Photoshop",
+    "letters": "Ps",
+    "letterColor": "#31a8ff",
+    "boxColor": "#001e36"
+  },
+  {
+    "name": "Illustrator",
+    "letters": "Ai",
+    "letterColor": "#ff9a00",
+    "boxColor": "#330000"
+  },
+  {
+    "name": "Premiere Pro",
+    "letters": "Pr",
+    "letterColor": "#9999ff",
+    "boxColor": "#00005b"
+  },
+  {
+    "name": "After Effects",
+    "letters": "Ae",
+    "letterColor": "#d291ff",
+    "boxColor": "#00005b"
+  },
+  {
+    "name": "Canva",
+    "icon": "canva"
+  },
+  {
+    "name": "CapCut",
+    "letters": "Cc",
+    "letterColor": "#ffffff",
+    "boxColor": "#0a0a0a"
+  },
+  {
+    "name": "OBS Studio",
+    "icon": "obsstudio"
+  },
+  {
+    "name": "Meta Ads",
+    "icon": "meta"
+  },
+  {
+    "name": "Google Analytics",
+    "icon": "googleanalytics"
+  },
+  {
+    "name": "WordPress",
+    "icon": "wordpress"
+  },
+  {
+    "name": "Wix",
+    "icon": "wix"
+  },
+  {
+    "name": "Google Sheets",
+    "icon": "googlesheets"
+  },
+  {
+    "name": "Power BI",
+    "letters": "BI",
+    "letterColor": "#f2c811",
+    "boxColor": "#1f1f1f"
+  },
+  {
+    "name": "Photography",
+    "icon": "canon"
+  },
+  {
+    "name": "Google Business",
+    "icon": "google"
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "intro": "I'm a modern graphic designer and video editor who turns ideas into visuals people stop scrolling for. For more than five years I've designed brands, cut films, built websites and run campaigns — telling stories through colour, type and motion.",
+  "roles": [
+    "Graphic Designer",
+    "Video Editor",
+    "Motion Designer",
+    "Content Creator",
+    "Digital Marketer",
+    "Photographer"
+  ],
+  "facts": [
+    {
+      "label": "Based in",
+      "big": "Coimbatore",
+      "text": "Podanur, Tamil Nadu, India"
+    },
+    {
+      "label": "Experience",
+      "big": "5+ Years",
+      "text": "Design, video & digital marketing"
+    },
+    {
+      "label": "Started in",
+      "big": "Electronics",
+      "text": "Service engineer, server admin & tech support before design"
+    },
+    {
+      "label": "Languages",
+      "big": "2",
+      "text": "Tamil (native) · English (fluent)"
+    }
+  ],
+  "email": "jjjasonsamuel@gmail.com"
+}
