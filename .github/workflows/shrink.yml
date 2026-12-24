@@ -1,9 +1,9 @@
-name: Shrink gallery pictures
+name: Update the gallery
 
 on:
   push:
     branches: [main]
-    paths: ['content/gallery.json', 'assets/gallery/**', 'assets/uploads/**', '.github/scripts/shrink.py', '.github/workflows/shrink.yml']
+    paths: ['content/gallery/**', 'assets/gallery/**', 'assets/uploads/**', '.github/scripts/shrink.py', '.github/workflows/shrink.yml']
   workflow_dispatch:
 
 permissions:
@@ -30,11 +30,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -A assets/light content/light.json
-          if git diff --cached --quiet; then echo "Nothing new to shrink"; exit 0; fi
+          git add -A assets/light content/light.json content/gallery.json
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Make light copies of gallery pictures"
+          git commit -m "Update the gallery"
           for try in 1 2 3; do
             if git pull --rebase origin main && git push origin HEAD:main; then break; fi
             [ "$try" = 3 ] && exit 1

@@ -290,9 +290,10 @@ const X = v => v==='n' ? leanBox().cx
 
 /* ---------- photo mode ---------- */
 let photoMode = false, imgs = {};
-function loadPoses(cfg){
-  const loaded = {};
-  return Promise.all(Object.entries(cfg).map(([n,c]) => new Promise(res => {
+body.style.display = 'none';                         // the drawn stand-in only appears if the photos cannot be loaded
+$('pin').classList.add('waiting');
+function loadPose(n, c){
+  return new Promise(res => {
     const im = new Image(); im.className = 'pose'; im.alt = '';
     im.onload = () => {
       let el = im;
@@ -302,22 +303,24 @@ function loadPoses(cfg){
         el.style.backgroundImage = `url(${c.src})`; el.style.backgroundSize = `${c.cols*100}% ${rows*100}%`;
         el.naturalWidth = im.naturalWidth / c.cols; el.naturalHeight = im.naturalHeight / rows;
       }
-      loaded[n] = el; res(true); };
-    im.onerror = () => res(!!c.optional);
+      $('pin').appendChild(el); imgs[n] = el; res(true); };
+    im.onerror = () => res(false);
     im.src = c.src;
-  }))).then(ok => {
-    if (!ok.every(Boolean)) return false;            // a required pose is missing: keep the illustration
-    Object.values(imgs).forEach(im => im.remove());
-    imgs = loaded; Object.values(imgs).forEach(im => $('pin').appendChild(im));
-    Object.assign(POSE_IMAGES, cfg);
-    photoMode = true; body.style.display = 'none'; return true;
   });
+}
+async function loadPoses(cfg){
+  const FIRST = mobile ? ['walk','hi','stand','scroll'] : ['pull','lean','point','stand','tada'];      // enough to begin; the rest arrive while he moves
+  const ok = await Promise.all(FIRST.map(n => loadPose(n, cfg[n])));
+  photoMode = ok.every(Boolean);
+  if (!photoMode) { Object.values(imgs).forEach(el => el.remove()); imgs = {}; body.style.display = ''; }
+  $('pin').classList.remove('waiting');
+  if (photoMode) Object.keys(cfg).filter(n => !FIRST.includes(n)).forEach(n => loadPose(n, cfg[n]));
 }
 const bang2 = mk('text',{'font-family':'Anton, Impact, sans-serif','font-size':60,fill:'#ff4d00','text-anchor':'middle',opacity:0});
 bang2.textContent = '!';
 const charHeight = () => H * (mobile ? .3 : .6);
 
-const photoFor = n => imgs[n] ? n : FALLBACK[n];
+const photoFor = n => [n, FALLBACK[n], 'stand'].find(k => imgs[k]);
 function drawPhotos(A, B, k, kRaw, cx, x0, fs, footY, depth){
   const charH = charHeight() * depth, kc = k < .5 ? 0 : 1;      // clean switch: only ever one photo on screen
   const amp = B.walk && kRaw > .04 && kRaw < .96;

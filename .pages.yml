@@ -16,6 +16,36 @@ media:
     maxsize: 20MB
 
 content:
+  - name: gallery
+    label: Gallery
+    icon: Image01
+    type: collection
+    path: content/gallery
+    format: json
+    filename: "{year}{month}{day}{hour}{minute}{second}-{primary}.json"
+    create: { label: Add to gallery }
+    view:
+      fields: [picture, title, client, kind]
+      primary: title
+      sort: [title, client, kind]
+      search: [title, client, kind]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: picture, label: Picture, type: image, required: true, description: "JPG, PNG or WebP, up to 20 MB. It shows on the website in about 5 minutes. For a video, this is the cover.", options: { media: gallery } }
+      - name: kind
+        label: Type of work
+        type: select
+        required: true
+        description: "Makes the buttons at the bottom of the gallery."
+        options: { values: [Campaign, Festival, Logo, Poster, Thumbnail, Video, Print, Website, Photography, Motion] }
+      - { name: client, label: Client, type: string }
+      - { name: video, label: Video file, type: file, description: "Optional. An MP4 under 20 MB. For longer videos, use a YouTube link instead.", options: { media: gallery } }
+      - name: link
+        label: Link
+        type: string
+        description: "Optional. A YouTube link plays inside the gallery. Any other link shows a button."
+        pattern: { regex: "^https?://.+", message: "The link must start with https://" }
+
   - name: tools
     label: Tools and skills
     type: file
@@ -64,30 +94,6 @@ content:
       - { name: years, label: Years, type: string, required: true }
       - { name: course, label: Course, type: string, required: true }
       - { name: place, label: College and city, type: string, required: true }
-
-  - name: gallery
-    label: Gallery
-    type: file
-    path: content/gallery.json
-    format: json
-    list:
-      collapsible: { collapsed: true, summary: "{index}. {title} - {client}" }
-    fields:
-      - { name: title, label: Title, type: string, required: true }
-      - { name: picture, label: Picture, type: image, required: true, description: "JPG, PNG or WebP, up to 20 MB. The website makes its own light copy in a few minutes. For a video, this is the cover.", options: { media: gallery } }
-      - name: kind
-        label: Type of work
-        type: select
-        required: true
-        description: "Makes the buttons at the bottom of the gallery."
-        options: { values: [Campaign, Festival, Logo, Poster, Thumbnail, Video, Print, Website, Photography, Motion] }
-      - { name: client, label: Client, type: string }
-      - { name: video, label: Video file, type: file, description: "Optional. An MP4 under 20 MB. For longer videos, use a YouTube link instead.", options: { media: gallery } }
-      - name: link
-        label: Link
-        type: string
-        description: "Optional. A YouTube link plays inside the gallery. Any other link shows a button."
-        pattern: { regex: "^https?://.+", message: "The link must start with https://" }
 
   - name: site
     label: Intro, about and contact

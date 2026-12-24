@@ -1,6 +1,7 @@
-"""Makes light copies of the gallery pictures uploaded in Pages CMS.
-Uploads and content/gallery.json are never changed. Copies go to assets/light/, and content/light.json lists them."""
-import hashlib, json, os, re
+"""Prepares the gallery after an edit in Pages CMS.
+1. Joins the files in content/gallery/ (one per design) into content/gallery.json, which the page reads. Newest first.
+2. Makes light copies of uploaded pictures in assets/light/, listed in content/light.json. Uploads are never changed."""
+import glob, hashlib, json, os, re
 from PIL import Image, ImageOps
 
 Image.MAX_IMAGE_PIXELS = None
@@ -14,6 +15,28 @@ def read(path, empty):
             return json.load(f)
     except FileNotFoundError:
         return empty
+
+
+def save(path, data):
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(data, f, indent=1, ensure_ascii=False)
+        f.write('\n')
+
+
+def join():
+    files = glob.glob('content/gallery/*.json')
+    dated = [f for f in files if re.match(r'\d{14}-', os.path.basename(f))]        # added in Pages CMS
+    items = []
+    for path in sorted(dated, reverse=True) + sorted(set(files) - set(dated)):
+        try:
+            item = read(path, {})
+            if item.get('picture'):
+                items.append(item)
+        except Exception as e:
+            print(f'::warning::Could not read {path}: {e}')
+    if items != read('content/gallery.json', None):
+        save('content/gallery.json', items)
+    return items
 
 
 def shrink(src, key):
@@ -36,7 +59,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     old, new = read(LIST, {}), {}
     root = os.path.realpath('assets') + os.sep
-    for item in read('content/gallery.json', []):
+    for item in join():
         src = str(item.get('picture') or '').lstrip('/')
         if not src or src in new or READY.match(src) or not os.path.realpath(src).startswith(root):
             continue
@@ -56,9 +79,7 @@ def main():
         if name.endswith('.webp') and f'{OUT}/{name}' not in keep:
             os.remove(f'{OUT}/{name}')
     if new != old or not os.path.exists(LIST):
-        with open(LIST, 'w', encoding='utf-8', newline='\n') as f:
-            json.dump(new, f, indent=1, ensure_ascii=False)
-            f.write('\n')
+        save(LIST, new)
 
 
 if __name__ == '__main__':

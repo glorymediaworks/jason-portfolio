@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jason Samuel — Designer · Editor · Content Creator</title>
 <meta name="description" content="Jason Samuel — graphic designer, video editor and digital content creator based in Coimbatore, India.">
+<link rel="preload" as="image" href="assets/poses/pull-move.webp" media="(min-width:761px)">
+<link rel="preload" as="image" href="assets/poses/walk-move.webp" media="(max-width:760px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -48,6 +50,18 @@
   .scroll-tag{position:absolute;left:0;top:0;z-index:4;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--cream-dim);display:flex;align-items:center;gap:8px;white-space:nowrap}
   .scroll-tag b{display:inline-block;font-weight:400;animation:bob 1.4s ease-in-out infinite}
   @keyframes bob{50%{transform:translateY(5px)}}
+  .scroll-tag .touch{display:none}
+  @media (pointer:coarse){                              /* fingers push UP to go down the page; pulling down would refresh it */
+    .scroll-tag .touch{display:inline}.scroll-tag .mouse{display:none}
+    .scroll-tag b{animation-name:bobUp}
+    html{overscroll-behavior-y:none}
+  }
+  @keyframes bobUp{50%{transform:translateY(-6px)}}
+
+  /* while his photos load: a clean page with a small moving dot */
+  .pin.waiting>*{visibility:hidden}
+  .pin.waiting::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--orange);animation:pulse .9s .3s ease-in-out infinite alternate both}
+  @keyframes pulse{from{transform:scale(.4);opacity:0}to{transform:scale(1.15);opacity:1}}
 
   /* phone opening: big line of text he "says" */
   #say{display:none;position:absolute;left:6vw;top:13vh;z-index:2;font-family:var(--display);font-size:19vw;line-height:.95;text-transform:uppercase;pointer-events:none}
@@ -232,7 +246,7 @@
     </div>
 
     <svg class="rig" id="rig" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div class="scroll-tag" id="scrollTag">Scroll <b>↓</b></div>
+    <div class="scroll-tag" id="scrollTag"><span class="mouse">Scroll</span><span class="touch">Swipe up</span> <b><span class="mouse">↓</span><span class="touch">↑</span></b></div>
   </div>
 </section>
 
