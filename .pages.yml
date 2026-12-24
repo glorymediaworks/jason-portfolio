@@ -46,6 +46,27 @@ content:
         description: "Optional. A YouTube link plays inside the gallery. Any other link shows a button."
         pattern: { regex: "^https?://.+", message: "The link must start with https://" }
 
+  - name: many
+    label: Add many
+    icon: Image01
+    type: collection
+    path: content/many
+    format: json
+    filename: "{year}{month}{day}{hour}{minute}{second}.json"
+    create: { label: Add many pictures }
+    view:
+      fields: [client, kind]
+      primary: client
+    fields:
+      - { name: pictures, label: Pictures, type: image, required: true, description: "Choose up to 30 together. JPG, PNG or WebP, up to 20 MB each. The file name becomes the title. After about 5 minutes each picture is its own design in Gallery, and this list is empty again.", options: { media: gallery, multiple: { max: 30 }, unique: true } }
+      - name: kind
+        label: Type of work
+        type: select
+        required: true
+        description: "Used for all of these pictures."
+        options: { values: [Campaign, Festival, Logo, Poster, Thumbnail, Video, Print, Website, Photography, Motion] }
+      - { name: client, label: Client, type: string, description: "Optional. Used for all of these pictures." }
+
   - name: tools
     label: Tools and skills
     type: file

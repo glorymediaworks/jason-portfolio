@@ -3,7 +3,7 @@ name: Update the gallery
 on:
   push:
     branches: [main]
-    paths: ['content/gallery/**', 'assets/gallery/**', 'assets/uploads/**', '.github/scripts/shrink.py', '.github/workflows/shrink.yml']
+    paths: ['content/gallery/**', 'content/many/**', 'assets/gallery/**', 'assets/uploads/**', '.github/scripts/shrink.py', '.github/workflows/shrink.yml']
   workflow_dispatch:
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -A assets/light content/light.json content/gallery.json
+          git add -A assets/light content/light.json content/gallery.json content/gallery content/many
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

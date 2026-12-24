@@ -1,7 +1,8 @@
 """Prepares the gallery after an edit in Pages CMS.
+0. Splits each batch in content/many/ into one file per design in content/gallery/.
 1. Joins the files in content/gallery/ (one per design) into content/gallery.json, which the page reads. Newest first.
 2. Makes light copies of uploaded pictures in assets/light/, listed in content/light.json. Uploads are never changed."""
-import glob, hashlib, json, os, re
+import glob, hashlib, json, os, re, time
 from PIL import Image, ImageOps
 
 Image.MAX_IMAGE_PIXELS = None
@@ -21,6 +22,39 @@ def save(path, data):
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, indent=1, ensure_ascii=False)
         f.write('\n')
+
+
+def title_from(path, kind):
+    name = os.path.splitext(os.path.basename(path))[0]
+    words = re.sub(r'[^\w]+|_+', ' ', name).strip()
+    # names made by phones and apps say nothing, so use the type of work instead
+    if not re.search(r'[^\W\d]{2}', words) or re.match(r'(img|dsc|dscn|pxl|vid|image|photo|picture|file|screenshot|whatsapp|untitled|received|fb img)\b[\d\s]*(image|\d|wa\d|$)', words, re.I):
+        return kind or 'Design'
+    return words[0].upper() + words[1:]
+
+
+def split():
+    for path in sorted(glob.glob('content/many/*.json')):
+        try:
+            batch = read(path, {})
+            stamp = re.match(r'\d{14}', os.path.basename(path))
+            stamp = stamp.group() if stamp else time.strftime('%Y%m%d%H%M%S', time.gmtime())
+            pictures = [p for p in batch.get('pictures') or [] if isinstance(p, str) and p.lower().endswith(('.jpg', '.jpeg', '.png', '.webp'))]
+            if not pictures:
+                print(f'::warning::No pictures in {path}')
+                continue
+            for i, picture in enumerate(pictures):
+                item = {'title': title_from(picture, batch.get('kind')), 'picture': picture, 'kind': batch.get('kind')}
+                if batch.get('client'):
+                    item['client'] = batch['client']
+                slug = re.sub(r'[^a-z0-9]+', '-', item['title'].lower()).strip('-')[:60] or 'design'
+                name = f'content/gallery/{stamp}-{999 - i}-{slug}.json'          # counts down: the first picture shows first
+                if not os.path.exists(name):
+                    save(name, item)
+            os.remove(path)
+            print(f'split {path} into {len(pictures)} designs')
+        except Exception as e:
+            print(f'::warning::Could not split {path}: {e}')
 
 
 def join():
@@ -57,6 +91,7 @@ def shrink(src, key):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    split()
     old, new = read(LIST, {}), {}
     root = os.path.realpath('assets') + os.sep
     for item in join():
