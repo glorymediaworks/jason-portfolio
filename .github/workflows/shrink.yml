@@ -1,0 +1,43 @@
+name: Shrink gallery pictures
+
+on:
+  push:
+    branches: [main]
+    paths: ['content/gallery.json', 'assets/gallery/**', 'assets/uploads/**', '.github/scripts/shrink.py', '.github/workflows/shrink.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: shrink
+
+jobs:
+  shrink:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Make the light copies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet 'pillow>=11,<13'
+          "$RUNNER_TEMP/venv/bin/python" .github/scripts/shrink.py
+      - name: Save them and update the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A assets/light content/light.json
+          if git diff --cached --quiet; then echo "Nothing new to shrink"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Make light copies of gallery pictures"
+          for try in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            [ "$try" = 3 ] && exit 1
+            sleep 5
+          done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

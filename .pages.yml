@@ -1,10 +1,19 @@
 # The forms Jason sees in Pages CMS (app.pagescms.org)
 media:
-  input: assets/uploads
-  output: assets/uploads
-  categories: [image]
-  rename: safe
-  maxsize: 3MB
+  - name: images
+    label: Pictures
+    input: assets/uploads
+    output: assets/uploads
+    categories: [image]
+    rename: safe
+    maxsize: 3MB
+  - name: gallery
+    label: Gallery files
+    input: assets/gallery
+    output: assets/gallery
+    extensions: [jpg, jpeg, png, webp, mp4]
+    rename: safe
+    maxsize: 20MB
 
 content:
   - name: tools
@@ -16,7 +25,7 @@ content:
       collapsible: { collapsed: true, summary: "{index}. {name}" }
     fields:
       - { name: name, label: Tool name, type: string, required: true }
-      - { name: logo, label: Logo picture, type: image, description: "Optional. Best: a square PNG with no background." }
+      - { name: logo, label: Logo picture, type: image, options: { media: images }, description: "Optional. Best: a square PNG with no background." }
       - { name: icon, label: Logo from simpleicons.org, type: string, description: "Optional. Type the name in small letters with no spaces, for example: notion" }
       - { name: letters, label: Letters, type: string, description: "Shown when there is no logo. Two letters, for example: Fi" }
       - name: letterColor
@@ -62,18 +71,22 @@ content:
     path: content/gallery.json
     format: json
     list:
-      collapsible: { collapsed: true, summary: "{index}. {title}" }
+      collapsible: { collapsed: true, summary: "{index}. {title} - {client}" }
     fields:
       - { name: title, label: Title, type: string, required: true }
-      - { name: picture, label: Picture, type: image, required: true }
+      - { name: picture, label: Picture, type: image, required: true, description: "JPG, PNG or WebP, up to 20 MB. The website makes its own light copy in a few minutes. For a video, this is the cover.", options: { media: gallery } }
       - name: kind
         label: Type of work
         type: select
-        options: { values: [Design, Video, Motion, Website, Photography, Social media] }
+        required: true
+        description: "Makes the buttons at the bottom of the gallery."
+        options: { values: [Campaign, Festival, Logo, Poster, Thumbnail, Video, Print, Website, Photography, Motion] }
+      - { name: client, label: Client, type: string }
+      - { name: video, label: Video file, type: file, description: "Optional. An MP4 under 20 MB. For longer videos, use a YouTube link instead.", options: { media: gallery } }
       - name: link
         label: Link
         type: string
-        description: "Optional. For example a YouTube or Instagram link."
+        description: "Optional. A YouTube link plays inside the gallery. Any other link shows a button."
         pattern: { regex: "^https?://.+", message: "The link must start with https://" }
 
   - name: site

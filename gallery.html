@@ -4,40 +4,242 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gallery — Jason Samuel</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="Campaigns, logos, posters, thumbnails, videos and print work by Jason Samuel, designer and video editor in Coimbatore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  :root{--bg:#f4f4f2;--ink:#0a0a0a;--dim:#6e6e6e;--orange:#ff4d00;--line:rgba(10,10,10,.12)}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#f4f4f2;color:#0a0a0a;font-family:'Inter',sans-serif;min-height:100vh;display:grid;place-items:center;text-align:center;padding:6vw}
-  h1{font-family:'Anton',sans-serif;font-size:clamp(64px,12vw,200px);line-height:.9;text-transform:uppercase}
-  h1 span{color:#ff4d00}
-  p{color:#6e6e6e;margin:24px 0 48px;letter-spacing:.2em;text-transform:uppercase;font-size:13px}
-  a{color:#0a0a0a;text-decoration:none;border:1px solid #0a0a0a;padding:18px 36px;letter-spacing:.2em;text-transform:uppercase;font-size:13px;transition:.3s}
-  a:hover{background:#ff4d00;border-color:#ff4d00;color:#fff}
-  .grid{display:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px;text-align:left;margin:48px 0}
-  .has-work{place-items:start stretch}.has-work .grid{display:grid}.has-work h1{font-size:clamp(56px,8vw,130px)}.has-work .soon{display:none}
-  .item,.item:hover{border:0;padding:0;background:none;color:#0a0a0a;letter-spacing:0;text-transform:none;display:block}
-  .item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:14px;background:#eaeae7}
-  .item b{display:block;font:400 24px/1.1 'Anton',sans-serif;text-transform:uppercase;margin-top:14px}
-  .item small{color:#ff4d00;font-size:13px}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  [hidden]{display:none!important}
+
+  /* top bar and filter bar float over the wall */
+  .top{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(14px,3vw,44px);pointer-events:none}
+  .chip{pointer-events:auto;display:flex;align-items:center;gap:12px;height:44px;padding:0 18px;border-radius:99px;background:rgba(255,255,255,.94);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.08);text-decoration:none;color:inherit;font-size:13px;font-weight:500}
+  .chip b{font:400 21px/1 'Anton',Impact,sans-serif}
+  .chip h1{font:inherit;color:var(--dim)}
+  .dock{position:fixed;z-index:5;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 24px);display:flex;gap:4px;padding:5px;border-radius:99px;background:rgba(255,255,255,.96);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.14);overflow-x:auto;scrollbar-width:none}
+  .dock::-webkit-scrollbar{display:none}
+  .dock button{flex:none;height:40px;padding:0 15px;border-radius:99px;font-size:13px;font-weight:500;transition:background .25s,color .25s}
+  .dock button:hover{background:#eee}
+  .dock button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .dock small{opacity:.55;margin-left:5px;font-size:11px}
+
+  /* the endless wall */
+  .wall{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1200px;transition:opacity .28s}
+  .wall.drag{cursor:grabbing}
+  .wall.swap{opacity:0}
+  .col{position:absolute;left:50%;top:0;height:100%;will-change:transform}
+  .col>div{position:absolute;left:0;top:0;width:100%;will-change:transform}
+  .tile{position:absolute;left:0;width:100%;border-radius:12px;overflow:hidden;background:#e6e6e2;cursor:inherit;box-shadow:0 6px 20px rgba(0,0,0,.09)}
+  .tile img{display:block;width:100%;height:100%;opacity:0;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .tile img.in{opacity:1}
+  @media (hover:hover){.wall:not(.drag) .tile:hover img{transform:scale(1.04)}}
+  .play::after{content:"";position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Cpath d='M15 12l12 7-12 7z' fill='%23fff'/%3E%3C/svg%3E")}
+  .hint{position:fixed;z-index:4;left:50%;bottom:92px;transform:translateX(-50%);padding:10px 18px;border-radius:99px;background:var(--orange);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .5s;animation:nudge 1.8s ease-in-out infinite}
+  .hint.off{opacity:0}
+  @keyframes nudge{50%{transform:translateX(calc(-50% + 12px))}}
+
+  /* opening curtain */
+  .curtain{position:fixed;z-index:9;inset:0;display:grid;place-items:center;background:var(--bg);pointer-events:none;animation:up .8s .95s cubic-bezier(.75,0,.2,1) forwards}
+  .curtain span{font:400 clamp(84px,24vw,420px)/1 'Anton',Impact,sans-serif;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  .curtain i{font-style:normal;color:var(--orange)}
+  @keyframes up{to{transform:translateY(-101%);visibility:hidden}}
+  @keyframes rise{from{opacity:0;transform:translateY(60px)}}
+
+  /* normal scrolling view */
+  .grid{padding:92px clamp(12px,3vw,44px) 110px;columns:5 220px;column-gap:14px}
+  .grid .tile{position:relative;display:block;margin-bottom:14px;break-inside:avoid;cursor:pointer}
+  @media (max-width:760px){.grid{columns:2;column-gap:10px}.grid .tile{margin-bottom:10px}}
+
+  /* one design, full screen */
+  dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:rgba(244,244,242,.97);color:var(--ink)}
+  dialog[open]{display:grid;grid-template-rows:64px minmax(0,1fr) auto}
+  .stagebox{display:grid;place-items:center;min-height:0;padding:0 clamp(12px,7vw,110px);touch-action:pan-y pinch-zoom}
+  .stagebox>*{max-width:100%;max-height:100%;border:0;border-radius:10px;background-size:cover;box-shadow:0 14px 50px rgba(0,0,0,.18)}
+  .cap{padding:18px 20px max(22px,env(safe-area-inset-bottom));text-align:center}
+  .cap h2{font:400 clamp(24px,3.4vw,40px)/1.1 'Anton',Impact,sans-serif;text-transform:uppercase}
+  .cap p{margin-top:7px;font-size:14px;color:var(--dim)}
+  .cap a{display:inline-block;margin-top:12px;color:#c23a00;font-size:14px;font-weight:600}
+  .x,.nav{width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:20px;line-height:1}
+  .x:hover,.nav:hover{background:var(--ink);color:#fff}
+  .x{justify-self:end;margin:10px 14px 0}
+  .nav{position:absolute;top:50%;margin-top:-40px}
+  .prev{left:clamp(8px,2vw,28px)}.next{right:clamp(8px,2vw,28px)}
+  @media (max-width:760px){.nav{top:auto;bottom:22px;margin:0}.cap{padding-left:66px;padding-right:66px}}
+
+  .soon{min-height:100vh;display:grid;place-content:center;text-align:center;padding:6vw}
+  .soon b{font:400 clamp(64px,12vw,200px)/.95 'Anton',Impact,sans-serif}
+  .soon p{color:var(--dim);margin-top:20px}
+  @media (prefers-reduced-motion:reduce){.curtain{display:none}.hint{animation:none}}
 </style>
 </head>
 <body>
-  <div>
-    <h1>Gallery<span>.</span></h1>
-    <p class="soon">Coming soon — design, video &amp; motion work</p>
-    <div class="grid" id="grid"></div>
-    <a href="index.html">← Back home</a>
-  </div>
+<div class="curtain" aria-hidden="true"><span>GALLERY<i>.</i></span></div>
+
+<header class="top">
+  <a class="chip" href="index.html" aria-label="Back to home"><b>JS.</b><h1>Gallery</h1></a>
+  <button class="chip" id="view" hidden>Grid view</button>
+</header>
+
+<div class="wall" id="wall" aria-hidden="true" hidden></div>
+<div class="hint" id="hint" hidden>Drag to explore</div>
+<main class="grid" id="grid" hidden></main>
+<nav class="dock" id="dock" aria-label="Type of work" hidden></nav>
+<div class="soon" id="soon" hidden><div><b>Coming soon</b><p>Design, video and motion work</p></div></div>
+
+<dialog id="box" aria-labelledby="capT">
+  <button class="x" id="close" aria-label="Close">✕</button>
+  <div class="stagebox" id="show"></div>
+  <div class="cap"><h2 id="capT"></h2><p id="capP"></p><a id="capA" target="_blank" rel="noopener" hidden>Open the link ↗</a></div>
+  <button class="nav prev" id="prev" aria-label="Previous design">←</button>
+  <button class="nav next" id="next" aria-label="Next design">→</button>
+</dialog>
+
 <script src="assets/content.js"></script>
 <script>
-loadContent(['gallery']).then(({gallery}) => {
-  const work = gallery.filter(g => g.picture);
-  if (!work.length) return;
-  document.body.classList.add('has-work');
-  document.getElementById('grid').innerHTML = work.map(g => {
-    const inside = `<img src="${esc(filePath(g.picture))}" alt="${esc(g.title)}" loading="lazy"><b>${esc(g.title)}</b><small>${esc(g.kind)}</small>`;
-    return /^https?:\/\//.test(g.link || '') ? `<a class="item" href="${esc(g.link)}" target="_blank" rel="noopener">${inside}</a>` : `<div class="item">${inside}</div>`;
-  }).join('');
+const $ = id => document.getElementById(id), wall = $('wall'), box = $('box');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mod = (a, b) => ((a % b) + b) % b, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const NAMES = {Campaign:'Campaigns', Festival:'Festivals', Logo:'Logos', Poster:'Posters', Thumbnail:'Thumbnails', Video:'Videos', Print:'Print', Website:'Websites', Photography:'Photography', Motion:'Motion'};
+let all = [], list = [], kind = 'All', gridView = reduce;
+
+/* ---------- designs ---------- */
+// prepared designs carry their size in the file name and have a light "-s" copy; uploaded ones get light copies from .github/scripts/shrink.py
+// (listed in content/light.json); until that has run, the upload itself is measured and shown
+let light = {};
+function prepare(g){
+  const src = filePath(g.picture), m = src.match(/_(\d+)x(\d+)\.webp$/), item = {...g, src, small: src};
+  if (m && src.startsWith('assets/gallery/')) return Promise.resolve({...item, small: src.replace(/\.webp$/, '-s.webp'), r: m[1]/m[2]});
+  const l = light[src]; if (l) return Promise.resolve({...item, src: l.full, small: l.small, r: l.r});
+  return new Promise(res => { const i = new Image(); i.onload = () => res({...item, r: i.naturalWidth/i.naturalHeight || 1}); i.onerror = () => res(null); i.src = src; });
+}
+const youtube = u => ((u || '').match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/) || [])[1];
+const isVideo = g => g.video || youtube(g.link);
+function makeTile(g, lazy){
+  const b = document.createElement('button'), i = new Image();
+  b.className = 'tile' + (isVideo(g) ? ' play' : ''); b.item = g; b.style.aspectRatio = g.r;
+  i.alt = lazy ? [g.title, g.client].filter(Boolean).join(', ') : ''; i.draggable = false; i.decoding = 'async'; if (lazy) i.loading = 'lazy';
+  i.onload = () => i.classList.add('in'); i.src = g.small; b.appendChild(i); return b;
+}
+
+/* ---------- the endless wall: columns that repeat for ever in both directions ---------- */
+const GAP = 14;
+let W, H, CW, R, cols = [], shown = new Map(), cam = {x:0, y:0}, aim = {x:0, y:0}, drift = 0, slow = 1, hold = false, last = 0;
+function arrange(){
+  W = innerWidth; H = innerHeight;
+  CW = W < 760 ? W*.44 : clamp(W*.185, 210, 340);
+  R = W * (W < 760 ? 2.2 : 1.6);                                       // how curved the wall is: smaller = more
+  const n = Math.max(1, Math.round(Math.sqrt(list.length))), w = CW - GAP;
+  cols = Array.from({length: n}, () => ({h: 0, items: []}));
+  list.forEach(g => { const c = cols.reduce((a, b) => b.h < a.h ? b : a), h = w/g.r; c.items.push({g, y: c.h, h}); c.h += h + GAP; });
+  shown.forEach(c => c.el.remove()); shown.clear();
+}
+function draw(now){
+  requestAnimationFrame(draw);
+  const dt = Math.min(50, now - last); last = now;
+  if (gridView || box.open || !list.length) return;
+  slow += ((hold || hover ? 0 : 1) - slow) * .06;                      // stops drifting while you look at something
+  drift += dt * .016 * slow; if (!hold) aim.x += dt * .009 * slow;
+  const k = 1 - Math.pow(hold ? .68 : .9, dt/16.7);
+  cam.x += (aim.x - cam.x)*k; cam.y += (aim.y - cam.y)*k;
+  const a = Math.floor((cam.x - W/2)/CW) - 1, b = Math.ceil((cam.x + W/2)/CW) + 1;
+  shown.forEach((c, n) => { if (n < a || n > b) { c.el.remove(); shown.delete(n); } });
+  for (let n = a; n <= b; n++) {
+    const col = cols[mod(n, cols.length)];
+    let c = shown.get(n);
+    if (!c) { c = {el: document.createElement('div'), in: document.createElement('div'), tiles: new Map()}; c.el.className = 'col'; c.el.style.width = CW - GAP + 'px'; c.el.appendChild(c.in); wall.appendChild(c.el); shown.set(n, c); }
+    const th = ((n + .5)*CW - cam.x)/R;
+    c.el.style.transform = `translate3d(${R*Math.sin(th) - (CW - GAP)/2}px,0,${R*(1 - Math.cos(th))}px) rotateY(${-th}rad)`;
+    const off = H/2 - cam.y + (mod(n, 2) ? drift : -drift) - mod(n*.37, 1)*col.h;      // neighbours drift in opposite directions
+    c.in.style.transform = `translate3d(0,${off}px,0)`;
+    const top = -off - 160, end = -off + H + 160, need = new Set();
+    for (let q = Math.floor(top/col.h); q*col.h < end; q++) col.items.forEach((it, i) => {
+      const y = q*col.h + it.y; if (y + it.h < top || y > end) return;
+      const id = q + ':' + i; need.add(id);
+      if (!c.tiles.has(id)) { const t = makeTile(it.g); t.tabIndex = -1; t.style.top = y + 'px'; c.in.appendChild(t); c.tiles.set(id, t); }
+    });
+    c.tiles.forEach((t, id) => { if (!need.has(id)) { t.remove(); c.tiles.delete(id); } });
+  }
+}
+let from = null, hover = false, trail = [];
+const seen = () => $('hint').classList.add('off');
+wall.addEventListener('pointerdown', e => { if (e.button) return; from = {id: e.pointerId, x: e.clientX, y: e.clientY, ax: cam.x, ay: cam.y, far: 0}; aim = {...cam}; hold = true; trail = [[performance.now(), e.clientX, e.clientY]]; try { wall.setPointerCapture(e.pointerId); } catch {} });
+wall.addEventListener('pointermove', e => {
+  hover = e.pointerType === 'mouse';
+  if (!from || e.pointerId !== from.id) return;
+  const dx = e.clientX - from.x, dy = e.clientY - from.y; from.far = Math.max(from.far, Math.hypot(dx, dy));
+  if (from.far > 6) { wall.classList.add('drag'); seen(); }
+  aim.x = from.ax - dx*1.15; aim.y = from.ay - dy*1.15;
+  trail.push([performance.now(), e.clientX, e.clientY]); if (trail.length > 6) trail.shift();
+});
+const release = e => {
+  if (!from || e.pointerId !== from.id) return;
+  const tap = from.far <= 6 && e.type === 'pointerup', [t, x, y] = trail[0], ms = performance.now() - t; from = null; hold = false; wall.classList.remove('drag');
+  if (tap) { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tile'); if (el) openBox(el.item); }
+  else if (ms > 0 && ms < 160) { aim.x -= clamp((e.clientX - x)/ms*260, -900, 900); aim.y -= clamp((e.clientY - y)/ms*260, -900, 900); }      // keeps gliding after a flick
+};
+wall.addEventListener('pointerup', release); wall.addEventListener('pointercancel', release);
+wall.addEventListener('pointerleave', () => hover = false);
+wall.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey) return; const u = e.deltaMode ? 30 : 1; aim.x += (e.shiftKey ? e.deltaY : e.deltaX)*u; aim.y += (e.shiftKey ? 0 : e.deltaY)*u; seen(); }, {passive: false});
+
+/* ---------- filters and views ---------- */
+function render(){
+  wall.hidden = $('hint').hidden = gridView; $('grid').hidden = !gridView;
+  $('view').textContent = gridView ? 'Wall view' : 'Grid view';
+  if (gridView) $('grid').replaceChildren(...list.map(g => makeTile(g, true))); else arrange();
+}
+function choose(k){
+  kind = k; list = k === 'All' ? all : all.filter(g => g.kind === k);
+  [...$('dock').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  if (gridView) { render(); scrollTo(0, 0); return; }
+  wall.classList.add('swap'); setTimeout(() => { render(); wall.classList.remove('swap'); }, 280);
+}
+$('view').onclick = () => { gridView = !gridView; render(); scrollTo(0, 0); };
+$('grid').onclick = e => { const t = e.target.closest('.tile'); if (t) openBox(t.item); };
+
+/* ---------- full screen ---------- */
+let at = 0;
+function openBox(g){
+  at = list.indexOf(g); if (at < 0) return;
+  const yt = youtube(g.link), room = `min(100%, (100svh - 215px)*${g.r})`;
+  let el;
+  if (g.video) { el = document.createElement('video'); el.controls = el.autoplay = el.playsInline = true; el.poster = g.src; el.src = filePath(g.video); }
+  else if (yt) { el = document.createElement('iframe'); el.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`; el.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; el.allowFullscreen = true; el.title = g.title || 'Video'; }
+  else { el = new Image(); el.alt = g.title || ''; el.style.backgroundImage = `url("${g.small}")`; el.src = g.src; el.draggable = false; }
+  const r = yt ? (/shorts\//.test(g.link) ? 9/16 : 16/9) : g.r;
+  el.style.aspectRatio = r; el.style.width = yt ? `min(100%, (100svh - 215px)*${r})` : room;
+  $('show').replaceChildren(el);
+  $('capT').textContent = g.title || ''; $('capP').textContent = [g.client, NAMES[g.kind] || g.kind, `${at + 1} of ${list.length}`].filter(Boolean).join('  ·  ');
+  const link = !yt && /^https?:\/\//.test(g.link || ''); $('capA').hidden = !link; if (link) $('capA').href = g.link;
+  if (!box.open) box.showModal();
+  [1, -1].forEach(d => { const o = list[mod(at + d, list.length)]; if (!isVideo(o)) new Image().src = o.src; });       // next one opens at once
+}
+const step = d => openBox(list[mod(at + d, list.length)]);
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('close').onclick = () => box.close();
+box.addEventListener('close', () => $('show').replaceChildren());                                                       // stops any video
+$('show').onclick = e => { if (e.target === $('show')) box.close(); };
+let sx = null;
+$('show').addEventListener('touchstart', e => sx = e.touches.length === 1 && e.target.tagName !== 'VIDEO' ? e.touches[0].clientX : null, {passive: true});
+$('show').addEventListener('touchend', e => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 50) step(d < 0 ? 1 : -1); });
+addEventListener('keydown', e => {
+  const x = {ArrowLeft: -1, ArrowRight: 1}[e.key] || 0, y = {ArrowUp: -1, ArrowDown: 1}[e.key] || 0; if (!x && !y) return;
+  if (box.open) { if (x && e.target.tagName !== 'VIDEO') step(x); }
+  else if (!gridView) { aim.x += x*CW; aim.y += y*220; seen(); }
+});
+let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (!gridView && list.length) arrange(); }, 150); });
+
+Promise.all([loadContent(['gallery']), fetch('content/light.json', {cache:'no-cache'}).then(r => r.json()).catch(() => ({}))]).then(async ([{gallery}, l]) => {
+  light = l;
+  all = (await Promise.all(gallery.filter(g => g.picture).map(prepare))).filter(Boolean);
+  if (!all.length) { $('soon').hidden = false; return; }
+  const kinds = [...new Set(all.map(g => g.kind).filter(Boolean))].map(k => [k, all.filter(g => g.kind === k).length]).sort((a, b) => b[1] - a[1]);
+  [['All', all.length], ...kinds].forEach(([k, n]) => { const b = document.createElement('button'); b.dataset.k = k; b.innerHTML = `${esc(k === 'All' ? k : NAMES[k] || k)}<small>${n}</small>`; b.setAttribute('aria-pressed', k === 'All'); b.onclick = () => { choose(k); b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); }; $('dock').appendChild(b); });
+  $('dock').hidden = $('view').hidden = false;
+  list = all; render(); requestAnimationFrame(draw);
 });
 </script>
 </body>
