@@ -182,7 +182,10 @@
     #pTools,#pEdu{left:6vw;right:auto;width:88vw}
   }
   @media (max-width:760px){
-    .bar nav{display:none}
+    .bar nav .wideonly{display:none}
+    .bar nav a{margin-left:6px;padding:12px 8px;opacity:1}      /* phones: Home and Gallery, easy to tap */
+    .bar nav{margin-right:-8px}
+    .bar{padding-top:12px;padding-bottom:12px}
     .stage{height:380vh}
     #word{font-size:25vw}
     #say{display:block}
@@ -215,7 +218,7 @@
 <div class="progress" id="progress"></div>
 <header class="bar">
   <a href="#top" class="logo">JS.</a>
-  <nav><a href="#about">About</a><a href="#experience">Experience</a><a href="gallery.html">Gallery</a></nav>
+  <nav aria-label="Main"><a href="#top">Home</a><a class="wideonly" href="#about">About</a><a class="wideonly" href="#experience">Experience</a><a href="gallery.html">Gallery</a></nav>
 </header>
 
 <!-- ============ STAGE: the illustrated Jason performs storyboard panels 1–8 ============ -->

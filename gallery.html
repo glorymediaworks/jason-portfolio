@@ -20,7 +20,7 @@
   .top{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(14px,3vw,44px);pointer-events:none}
   .chip{pointer-events:auto;display:flex;align-items:center;gap:12px;height:44px;padding:0 18px;border-radius:99px;background:rgba(255,255,255,.94);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.08);text-decoration:none;color:inherit;font-size:13px;font-weight:500}
   .chip b{font:400 21px/1 'Anton',Impact,sans-serif}
-  .chip h1{font:inherit;color:var(--dim)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .dock{position:fixed;z-index:5;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 24px);display:flex;gap:4px;padding:5px;border-radius:99px;background:rgba(255,255,255,.96);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.14);overflow-x:auto;scrollbar-width:none}
   .dock::-webkit-scrollbar{display:none}
   .dock button{flex:none;height:40px;padding:0 15px;border-radius:99px;font-size:13px;font-weight:500;transition:background .25s,color .25s}
@@ -81,7 +81,8 @@
 <div class="curtain" aria-hidden="true"><span>GALLERY<i>.</i></span></div>
 
 <header class="top">
-  <a class="chip" href="index.html" aria-label="Back to home"><b>JS.</b><h1>Gallery</h1></a>
+  <a class="chip" href="index.html"><b aria-hidden="true">JS.</b>← Home</a>
+  <h1 class="sr">Gallery</h1>
   <button class="chip" id="view" hidden>Grid view</button>
 </header>
 
