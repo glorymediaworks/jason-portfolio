@@ -31,7 +31,7 @@ content:
       search: [title, client, kind]
     fields:
       - { name: title, label: Title, type: string, required: true }
-      - { name: picture, label: Picture, type: image, required: true, description: "JPG, PNG or WebP, up to 20 MB. It shows on the website in about 5 minutes. For a video, this is the cover.", options: { media: gallery } }
+      - { name: picture, label: Picture, type: image, description: "JPG, PNG or WebP, up to 20 MB. It shows on the website in about 5 minutes. Leave this empty for a YouTube, Instagram or Vimeo link: the cover comes by itself.", options: { media: gallery } }
       - name: kind
         label: Type of work
         type: select
@@ -43,7 +43,7 @@ content:
       - name: link
         label: Link
         type: string
-        description: "Optional. A YouTube link plays inside the gallery. Any other link shows a button."
+        description: "Paste a YouTube, Instagram or Vimeo link and it plays inside the gallery. Any other link shows a button, and needs a picture."
         pattern: { regex: "^https?://.+", message: "The link must start with https://" }
 
   - name: many
@@ -53,19 +53,20 @@ content:
     path: content/many
     format: json
     filename: "{year}{month}{day}{hour}{minute}{second}.json"
-    create: { label: Add many pictures }
+    create: { label: Add many designs }
     view:
       fields: [client, kind]
       primary: client
     fields:
-      - { name: pictures, label: Pictures, type: image, required: true, description: "Choose up to 30 together. JPG, PNG or WebP, up to 20 MB each. The file name becomes the title. After about 5 minutes each picture is its own design in Gallery, and this list is empty again.", options: { media: gallery, multiple: { max: 30 }, unique: true } }
+      - { name: pictures, label: Pictures, type: image, description: "Choose up to 30 together. JPG, PNG or WebP, up to 20 MB each. The file name becomes the title. After about 5 minutes each picture is its own design in Gallery, and this list is empty again.", options: { media: gallery, multiple: { max: 30 }, unique: true } }
+      - { name: links, label: Video links, type: text, description: "Paste YouTube, Instagram or Vimeo links, one on each line. The covers and titles come by themselves." }
       - name: kind
         label: Type of work
         type: select
         required: true
-        description: "Used for all of these pictures."
+        description: "Used for everything in this list."
         options: { values: [Campaign, Festival, Logo, Poster, Thumbnail, Video, Print, Website, Photography, Motion] }
-      - { name: client, label: Client, type: string, description: "Optional. Used for all of these pictures." }
+      - { name: client, label: Client, type: string, description: "Optional. Used for everything in this list." }
 
   - name: tools
     label: Tools and skills

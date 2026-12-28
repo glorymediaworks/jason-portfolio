@@ -1,9 +1,11 @@
 """Prepares the gallery after an edit in Pages CMS.
 0. Splits each batch in content/many/ into one file per design in content/gallery/.
-1. Joins the files in content/gallery/ (one per design) into content/gallery.json, which the page reads. Newest first.
+1. Joins the files in content/gallery/ into content/gallery.json, which the page reads. Newest first.
+   Video links without a picture get their cover from covers.py.
 2. Makes light copies of uploaded pictures in assets/light/, listed in content/light.json. Uploads are never changed."""
 import glob, hashlib, json, os, re, time
 from PIL import Image, ImageOps
+import covers
 
 Image.MAX_IMAGE_PIXELS = None
 OUT, LIST = 'assets/light', 'content/light.json'
@@ -33,18 +35,22 @@ def title_from(path, kind):
     return words[0].upper() + words[1:]
 
 
-def split():
+def split(seen):
     for path in sorted(glob.glob('content/many/*.json')):
         try:
             batch = read(path, {})
             stamp = re.match(r'\d{14}', os.path.basename(path))
             stamp = stamp.group() if stamp else time.strftime('%Y%m%d%H%M%S', time.gmtime())
             pictures = [p for p in batch.get('pictures') or [] if isinstance(p, str) and p.lower().endswith(('.jpg', '.jpeg', '.png', '.webp'))]
-            if not pictures:
-                print(f'::warning::No pictures in {path}')
+            items = [{'title': title_from(p, batch.get('kind')), 'picture': p} for p in pictures]
+            for link in dict.fromkeys(re.findall(r'https?://[^\s,<>"]+', str(batch.get('links') or ''))):
+                found = covers.look_up(link, seen)
+                items.append({'title': found and found['title'] or batch.get('kind') or 'Video', 'link': link})
+            if not items:
+                print(f'::warning::No pictures or links in {path}')
                 continue
-            for i, picture in enumerate(pictures):
-                item = {'title': title_from(picture, batch.get('kind')), 'picture': picture, 'kind': batch.get('kind')}
+            for i, item in enumerate(items):
+                item['kind'] = batch.get('kind')
                 if batch.get('client'):
                     item['client'] = batch['client']
                 slug = re.sub(r'[^a-z0-9]+', '-', item['title'].lower()).strip('-')[:60] or 'design'
@@ -52,22 +58,29 @@ def split():
                 if not os.path.exists(name):
                     save(name, item)
             os.remove(path)
-            print(f'split {path} into {len(pictures)} designs')
+            print(f'split {path} into {len(items)} designs')
         except Exception as e:
             print(f'::warning::Could not split {path}: {e}')
 
 
-def join():
+def join(seen):
     files = glob.glob('content/gallery/*.json')
     dated = [f for f in files if re.match(r'\d{14}-', os.path.basename(f))]        # added in Pages CMS
-    items = []
+    items, used = [], set()
     for path in sorted(dated, reverse=True) + sorted(set(files) - set(dated)):
         try:
             item = read(path, {})
+            link = str(item.get('link') or '').strip()
+            used.add(link)
+            if covers.known(link) and (not item.get('picture') or covers.SHARE.match(link)):
+                found = covers.look_up(link, seen)
+                if found:                                            # his own picture always wins over the automatic one
+                    item = {**item, 'picture': item.get('picture') or found['picture'], 'link': found['link']}
             if item.get('picture'):
                 items.append(item)
         except Exception as e:
             print(f'::warning::Could not read {path}: {e}')
+    covers.clean(used, seen)
     if items != read('content/gallery.json', None):
         save('content/gallery.json', items)
     return items
@@ -91,10 +104,15 @@ def shrink(src, key):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    split()
+    seen = read(covers.LIST, {})
+    before = json.dumps(seen)
+    split(seen)
     old, new = read(LIST, {}), {}
     root = os.path.realpath('assets') + os.sep
-    for item in join():
+    items = join(seen)
+    if json.dumps(seen) != before:
+        save(covers.LIST, seen)
+    for item in items:
         src = str(item.get('picture') or '').lstrip('/')
         if not src or src in new or READY.match(src) or not os.path.realpath(src).startswith(root):
             continue

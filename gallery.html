@@ -118,8 +118,10 @@ function prepare(g){
   const l = light[src]; if (l) return Promise.resolve({...item, src: l.full, small: l.small, r: l.r});
   return new Promise(res => { const i = new Image(); i.onload = () => res({...item, r: i.naturalWidth/i.naturalHeight || 1}); i.onerror = () => res(null); i.src = src; });
 }
-const youtube = u => ((u || '').match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/) || [])[1];
-const isVideo = g => g.video || youtube(g.link);
+const youtube = u => ((u || '').match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/) || [])[1];
+const insta = u => (m => m && [m[1] === 'p' ? 'p' : 'reel', m[2]])((u || '').match(/^https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/([\w-]+)/));
+const vimeo = u => ((u || '').match(/^https?:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/) || []).slice(1);
+const isVideo = g => g.video || youtube(g.link) || vimeo(g.link)[0] || (insta(g.link) || [])[0] === 'reel';
 function makeTile(g, lazy){
   const b = document.createElement('button'), i = new Image();
   b.className = 'tile' + (isVideo(g) ? ' play' : ''); b.item = g; b.style.aspectRatio = g.r;
@@ -206,16 +208,17 @@ $('grid').onclick = e => { const t = e.target.closest('.tile'); if (t) openBox(t
 let at = 0;
 function openBox(g){
   at = list.indexOf(g); if (at < 0) return;
-  const yt = youtube(g.link), room = `min(100%, (100svh - 215px)*${g.r})`;
+  const yt = youtube(g.link), ig = !g.video && insta(g.link), [vi, hash] = vimeo(g.link), room = `min(100%, (100svh - 215px)*${g.r})`;
   let el;
   if (g.video) { el = document.createElement('video'); el.controls = el.autoplay = el.playsInline = true; el.poster = g.src; el.src = filePath(g.video); }
-  else if (yt) { el = document.createElement('iframe'); el.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`; el.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; el.allowFullscreen = true; el.title = g.title || 'Video'; }
+  else if (yt || vi || ig) { el = document.createElement('iframe'); el.src = yt ? `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0` : vi ? `https://player.vimeo.com/video/${vi}?autoplay=1&dnt=1${hash ? '&h=' + hash : ''}` : `https://www.instagram.com/${ig[0]}/${ig[1]}/embed/`; el.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; el.allowFullscreen = true; el.title = g.title || 'Video'; }
   else { el = new Image(); el.alt = g.title || ''; el.style.backgroundImage = `url("${g.small}")`; el.src = g.src; el.draggable = false; }
   const r = yt ? (/shorts\//.test(g.link) ? 9/16 : 16/9) : g.r;
   el.style.aspectRatio = r; el.style.width = yt ? `min(100%, (100svh - 215px)*${r})` : room;
+  if (ig) { el.style.cssText = 'width:min(100%,400px);height:min(100%,700px);background:#fff'; }                         // Instagram's own frame
   $('show').replaceChildren(el);
   $('capT').textContent = g.title || ''; $('capP').textContent = [g.client, NAMES[g.kind] || g.kind, `${at + 1} of ${list.length}`].filter(Boolean).join('  ·  ');
-  const link = !yt && /^https?:\/\//.test(g.link || ''); $('capA').hidden = !link; if (link) $('capA').href = g.link;
+  const link = !yt && !(vi && !g.video) && /^https?:\/\//.test(g.link || ''); $('capA').hidden = !link; if (link) { $('capA').href = g.link; $('capA').textContent = ig ? 'Open on Instagram ↗' : 'Open the link ↗'; }
   if (!box.open) box.showModal();
   [1, -1].forEach(d => { const o = list[mod(at + d, list.length)]; if (!isVideo(o)) new Image().src = o.src; });       // next one opens at once
 }
