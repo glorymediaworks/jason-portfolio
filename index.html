@@ -146,6 +146,17 @@
   .gallery-btn .arr{transition:transform .5s}
   .gallery-btn:hover .arr{transform:translateX(8px)}
 
+  .contact{border-top:1px solid var(--line)}
+  .contact-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:7vh}
+  .contact-row a{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:14px 30px;border:1px solid var(--cream);border-radius:99px;text-decoration:none;font-size:16px;font-weight:500;transition:background .3s,color .3s,border-color .3s;overflow-wrap:anywhere}
+  .contact-row a:hover,.contact-row a:focus-visible{background:var(--cream);color:#fff}
+  .contact-row a.main{background:var(--orange);border-color:var(--orange);color:#0a0a0a;font-weight:600}
+  .contact-row a.main:hover,.contact-row a.main:focus-visible{background:var(--cream);border-color:var(--cream);color:#fff}
+  .social{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:6vh;list-style:none}
+  .social a{display:inline-block;padding:10px 0;font-family:var(--display);font-size:clamp(22px,2.2vw,34px);text-transform:uppercase;text-decoration:none;transition:color .3s}
+  .social a span{color:var(--orange)}
+  .social a:hover,.social a:focus-visible{color:#c23a00}
+  .contact-row [hidden],.social[hidden]{display:none}
   footer{border-top:1px solid var(--line);padding:40px 6vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--cream-dim)}
   footer a{text-decoration:none;border-bottom:1px solid var(--line)}
   footer a:hover{color:var(--cream)}
@@ -218,7 +229,7 @@
 <div class="progress" id="progress"></div>
 <header class="bar">
   <a href="#top" class="logo">JS.</a>
-  <nav aria-label="Main"><a href="#top">Home</a><a class="wideonly" href="#about">About</a><a class="wideonly" href="#experience">Experience</a><a href="gallery.html">Gallery</a></nav>
+  <nav aria-label="Main"><a href="#top">Home</a><a class="wideonly" href="#about">About</a><a class="wideonly" href="#experience">Experience</a><a class="wideonly" href="#contact">Contact</a><a href="gallery.html">Gallery</a></nav>
 </header>
 
 <!-- ============ STAGE: the illustrated Jason performs storyboard panels 1–8 ============ -->
@@ -275,9 +286,16 @@
   <a class="gallery-btn reveal" href="gallery.html">Click to view my gallery <span class="arr">→</span></a>
 </section>
 
+<!-- ============ CONTACT ============ -->
+<section class="block contact" id="contact">
+  <p class="eyebrow reveal">Contact</p>
+  <h2 class="h2 reveal">Let's work <em>together</em>.</h2>
+  <div class="contact-row reveal"><a class="main" id="resume" hidden>Download my resume <span aria-hidden="true">↓</span></a><a id="email"></a></div>
+  <ul class="social reveal" id="social" aria-label="Social links" hidden></ul>
+</section>
+
 <footer>
   <span>© <span id="yr"></span> Jason Samuel J</span>
-  <span><a id="email"></a></span>
   <span>Designed &amp; built in Coimbatore</span>
 </footer>
 

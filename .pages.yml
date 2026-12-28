@@ -14,6 +14,13 @@ media:
     extensions: [jpg, jpeg, png, webp, mp4]
     rename: safe
     maxsize: 20MB
+  - name: files
+    label: Resume file
+    input: assets/files
+    output: assets/files
+    extensions: [pdf]
+    rename: safe
+    maxsize: 10MB
 
 content:
   - name: gallery
@@ -141,3 +148,14 @@ content:
           - { name: big, label: Big word, type: string }
           - { name: text, label: Text under it, type: string }
       - { name: email, label: Email, type: string, required: true }
+      - { name: resume, label: Resume, type: file, description: "A PDF under 10 MB. Anyone can download it, so leave out your home address and anything private.", options: { media: files } }
+      - name: social
+        label: Social links
+        type: object
+        description: "They show in this order at the bottom of the home page. Drag to reorder."
+        list:
+          max: 12
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: select, required: true, options: { values: [Instagram, YouTube, LinkedIn, Facebook, WhatsApp, Behance, Dribbble, Vimeo, Pinterest, X, Threads, Website] } }
+          - { name: link, label: Link, type: string, required: true, pattern: { regex: "^https?://.+", message: "The link must start with https://" } }

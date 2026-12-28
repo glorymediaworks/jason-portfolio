@@ -33,6 +33,10 @@ $('facts').innerHTML = (SITE.facts || []).map(f => `<div class="fact reveal"><sm
 $('eduList').innerHTML = EDU.map((e, n) => `<div class="card${n % 2 ? ' alt' : ''}"><span class="yr">${esc(e.years)}</span><h3>${esc(e.course)}</h3><p>${esc(e.place)}</p></div>`).join('');
 $('eduList').classList.toggle('many', EDU.length > 2);
 $('email').textContent = SITE.email || ''; $('email').href = 'mailto:' + (SITE.email || '');
+if (SITE.resume) { $('resume').href = filePath(SITE.resume); $('resume').download = 'Jason-Samuel-Resume.pdf'; $('resume').hidden = false; }
+const social = (SITE.social || []).filter(s => /^https?:\/\//.test(s.link || ''));
+$('social').innerHTML = social.map(s => `<li><a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.name)} <span aria-hidden="true">↗</span></a></li>`).join('');
+$('social').hidden = !social.length;
 const desc = $('desc');
 desc.innerHTML = esc(SITE.intro).trim().split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ');
 const words = [...desc.querySelectorAll('.w')], roles = [...$('roles').children];
