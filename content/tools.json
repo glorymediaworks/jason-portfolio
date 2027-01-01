@@ -25,7 +25,7 @@
   },
   {
     "name": "Canva",
-    "icon": "canva"
+    "logo": "assets/uploads/canva.svg"
   },
   {
     "name": "CapCut",
@@ -58,21 +58,45 @@
     "icon": "googlesheets"
   },
   {
-    "name": "Power BI",
-    "letters": "BI",
-    "letterColor": "#f2c811",
-    "boxColor": "#1f1f1f"
+    "name": "Apps Script",
+    "icon": "googleappsscript"
   },
   {
     "name": "Photography",
-    "icon": "canon"
+    "logo": "assets/uploads/camera.svg"
   },
   {
     "name": "Google Business",
     "icon": "google"
   },
   {
-    "name": "Chat GPT",
+    "name": "ChatGPT",
     "logo": "assets/uploads/minsk-belarus-openai-chatgpt-logo-artifical-chatbot-system-chat-bot-button-web-app-phone-icon-symbol-editorial-vector-275376231.webp"
+  },
+  {
+    "name": "Claude",
+    "icon": "claude"
+  },
+  {
+    "name": "Midjourney",
+    "letters": "Mj",
+    "letterColor": "#ffffff",
+    "boxColor": "#0a0a0a"
+  },
+  {
+    "name": "Adobe Firefly",
+    "letters": "Ff",
+    "letterColor": "#ffffff",
+    "boxColor": "#b3130b"
+  },
+  {
+    "name": "NVIDIA AI",
+    "icon": "nvidia"
+  },
+  {
+    "name": "VS Code",
+    "letters": "Vs",
+    "letterColor": "#ffffff",
+    "boxColor": "#0065a9"
   }
 ]

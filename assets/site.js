@@ -304,11 +304,12 @@ function loadPose(n, c){
       if (c.frames) {                                // moving pose: show one frame of the sheet at a time
         const rows = Math.ceil(c.frames / c.cols);
         el = document.createElement('div'); el.className = 'pose';
-        el.style.backgroundImage = `url(${c.src})`; el.style.backgroundSize = `${c.cols*100}% ${rows*100}%`;
+        el.style.backgroundImage = `url(${im.src})`; el.style.backgroundSize = `${c.cols*100}% ${rows*100}%`;
         el.naturalWidth = im.naturalWidth / c.cols; el.naturalHeight = im.naturalHeight / rows;
       }
       $('pin').appendChild(el); imgs[n] = el; res(true); };
-    im.onerror = () => res(false);
+    let tries = 0;                                   // weak signal: try twice more before giving up
+    im.onerror = () => c.optional || ++tries > 2 ? res(false) : setTimeout(() => { im.src = c.src + '?r=' + tries; }, 600 * tries);
     im.src = c.src;
   });
 }
