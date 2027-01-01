@@ -218,7 +218,7 @@ function openBox(g){
   if (ig) { el.style.cssText = 'width:min(100%,400px);height:min(100%,700px);background:#fff'; }                         // Instagram's own frame
   $('show').replaceChildren(el);
   $('capT').textContent = g.title || ''; $('capP').textContent = [g.client, NAMES[g.kind] || g.kind, `${at + 1} of ${list.length}`].filter(Boolean).join('  ·  ');
-  const link = !yt && !(vi && !g.video) && /^https?:\/\//.test(g.link || ''); $('capA').hidden = !link; if (link) { $('capA').href = g.link; $('capA').textContent = ig ? 'Open on Instagram ↗' : 'Open the link ↗'; }
+  const link = !yt && !(vi && !g.video) && /^https?:\/\//.test(g.link || ''); $('capA').hidden = !link; if (link) { $('capA').href = g.link; $('capA').textContent = ig ? 'Open on Instagram ↗' : g.kind === 'Website' ? 'Visit the website ↗' : 'Open the link ↗'; }
   if (!box.open) box.showModal();
   [1, -1].forEach(d => { const o = list[mod(at + d, list.length)]; if (!isVideo(o)) new Image().src = o.src; });       // next one opens at once
 }
